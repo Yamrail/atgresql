@@ -1,8 +1,9 @@
 # AtgreSQL — Pure-Rust Deterministic Fail-Closed Spatial RDB (`v0.1.0`)
 
-**Canonical Source of Truth:** `Yamrail/atgresql` (`v0.1.0`)  
-**Hugging Face Dataset Mirror (Read-Only):** `YamRail/atgresql-evidence-bench`  
-**Hugging Face Interactive Space:** `YamRail/atgresql-zetaris-demo`  
+**Canonical Source of Truth:** [Yamrail/atgresql (`v0.1.0`)](https://github.com/Yamrail/atgresql)  
+**Governance OS (Ingridge OS):** [Yamrail/ingridge-gen-os](https://github.com/Yamrail/ingridge-gen-os)  
+**Hugging Face Dataset Mirror (Read-Only):** [YamRail/atgresql-evidence-bench](https://huggingface.co/datasets/YamRail/atgresql-evidence-bench)  
+**Hugging Face Interactive Space:** [YamRail/atgresql-zetaris-demo](https://huggingface.co/spaces/YamRail/atgresql-zetaris-demo)  
 **Governance:** `HOLD` | `HUMAN_REVIEW_REQUIRED` | `HUMAN_ONLY`  
 **Licenses:** Engine (`crates/`) = **PostgreSQL License (`SPDX: PostgreSQL`)** | Integration, Demo & Evidence (`integration/`, `demo/`, `evidence/`) = **Apache-2.0** | GPL/PostGIS runtime links = **`0`** (Linux `ldd = 4` system libs)
 
