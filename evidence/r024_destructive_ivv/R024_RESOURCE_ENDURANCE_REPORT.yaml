@@ -1,0 +1,7 @@
+schema: R024_RESOURCE_ENDURANCE_REPORT
+date: '2026-12-22'
+mode_b_concurrent_fuzz_clients: 6
+mode_b_healthy_clients: 6
+unbounded_growth_observed: false
+leaked_snapshot_pins: 0
+scale_12m_total_disk_bytes: 1461504801

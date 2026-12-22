@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zetaris Data Harness × AtgreSQL × Ingridge OS — R030 Verified Interactive Demo</title>
+<style>
+:root {
+  --bg: #0b1020;
+  --surface: #121a30;
+  --surface2: #182340;
+  --border: #27355c;
+  --text: #e6ecf8;
+  --muted: #9aa9cc;
+  --accent: #38bdf8;
+  --accent2: #818cf8;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: var(--sans); line-height: 1.5;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px 18px 48px; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
+}
+h1 { margin: 0; font-size: 1.38rem; letter-spacing: -0.01em; }
+.subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
+  font-family: var(--mono); border: 1px solid var(--border); background: var(--surface2);
+}
+.badge.hold { border-color: var(--warn); color: #fde68a; }
+.badge.ok { border-color: var(--ok); color: #86efac; }
+.badge.info { border-color: var(--accent); color: #bae6fd; }
+.lang-toggle { display: flex; gap: 6px; }
+button {
+  background: var(--surface2); color: var(--text); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.84rem;
+  font-family: var(--sans); transition: border-color 0.15s, background 0.15s;
+}
+button:hover { border-color: var(--accent); }
+button.active { background: #1d4ed8; border-color: var(--accent); color: #fff; font-weight: 600; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px; margin-bottom: 18px;
+}
+.panel h2 {
+  margin: 0 0 10px; font-size: 1.08rem; display: flex; align-items: center; gap: 8px;
+}
+.panel-tag {
+  font-family: var(--mono); font-size: 0.72rem; padding: 2px 7px; border-radius: 4px;
+  background: #1e293b; color: var(--accent); border: 1px solid var(--border);
+}
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.flow-row {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px 0;
+}
+.flow-node {
+  flex: 1 1 170px; background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 12px; cursor: pointer; position: relative;
+}
+.flow-node.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.flow-node .ntitle { font-weight: 600; font-size: 0.88rem; }
+.flow-node .nsub { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+.flow-arrow { align-self: center; color: var(--accent); font-family: var(--mono); font-weight: 700; }
+.spec-box {
+  background: #0d1426; border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px; font-family: var(--mono); font-size: 0.8rem; white-space: pre-wrap;
+}
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.ctrl-group { display: flex; gap: 4px; align-items: center; background: #0d1426; padding: 4px; border-radius: 8px; border: 1px solid var(--border); }
+.ctrl-label { font-size: 0.75rem; color: var(--muted); padding: 0 6px; font-family: var(--mono); }
+.kpi-card {
+  background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+}
+.kpi-card .klabel { font-size: 0.76rem; color: var(--muted); }
+.kpi-card .kval { font-size: 1.32rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
+.kpi-card .ksub { font-size: 0.76rem; color: var(--muted); }
+.bar-row { margin: 8px 0; }
+.bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-family: var(--mono); margin-bottom: 3px; }
+.bar-track { height: 14px; background: #0d1426; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+.bar-fill { height: 100%; transition: width 0.25s; }
+.bar-pg { background: #64748b; }
+.bar-atg-a { background: #38bdf8; }
+.bar-atg-b { background: #818cf8; }
+.bar-warn { background: #f59e0b; }
+.canvas-wrap { background: #090e1c; border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+canvas { width: 100%; max-width: 520px; height: auto; cursor: crosshair; display: block; margin: 0 auto; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-family: var(--mono); }
+th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+th { background: #0d1426; color: var(--muted); }
+details { background: #0d1426; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-top: 12px; }
+summary { cursor: pointer; font-weight: 600; color: #fde68a; font-size: 0.9rem; }
+.fault-out {
+  background: #090e1c; border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: var(--mono); font-size: 0.8rem;
+}
+.status-pass { color: var(--ok); font-weight: 700; }
+.status-hold { color: var(--danger); font-weight: 700; }
+.status-warn { color: var(--warn); font-weight: 700; }
+.notice {
+  background: #172038; border-left: 3px solid var(--warn); padding: 8px 12px;
+  border-radius: 4px; font-size: 0.82rem; margin: 8px 0; color: #fde68a;
+}
+.r028-card {
+  background: #131c34; border: 1px dashed var(--accent2); border-radius: 8px; padding: 12px; margin-top: 12px;
+}
+footer { color: var(--muted); font-size: 0.78rem; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title">Zetaris Data Harness × AtgreSQL × Ingridge OS</h1>
+      <div class="subtitle" data-i18n="subtitle">R030 Interactive Integration Demo — R029 Adversarial-Falsified Numbers Only (Zero External CDN)</div>
+      <div class="badges">
+        <span class="badge hold">GOVERNANCE: HOLD / HUMAN_ONLY</span>
+        <span class="badge ok">AtgreSQL: PostgreSQL License (SPDX: PostgreSQL)</span>
+        <span class="badge info">Ingridge OS Adapter: Apache-2.0</span>
+        <span class="badge ok">GPL/PostGIS Runtime Links: 0 (ldd=4)</span>
+        <span class="badge ok">verify_checksum=true · mmap=0</span>
+      </div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btn-en" class="active" onclick="setLang('en')">English (Primary)</button>
+      <button id="btn-ja" onclick="setLang('ja')">日本語 (Secondary)</button>
+    </div>
+  </header>
+
+  <!-- PANEL 1 -->
+  <section class="panel" id="panel-1">
+    <h2><span class="panel-tag">PANEL 1</span> <span data-i18n="p1_title">Zetaris Data Harness ⇄ AtgreSQL (Mode B) ⇄ Ingridge OS Topology</span></h2>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;" data-i18n="p1_desc">
+      Click any layer below to inspect its exact wire contract, license boundary, and live R030 Mode B PG Wire v3 smoke-test results.
+    </p>
+    <div class="flow-row" id="topology-nodes">
+      <div class="flow-node" data-node="sources" onclick="selectNode('sources')">
+        <div class="ntitle">1. External Data Sources</div>
+        <div class="nsub">Cloud / S3 / RDB / Files</div>
+      </div>
+      <div class="flow-arrow">⇄</div>
+      <div class="flow-node selected" data-node="zetaris" onclick="selectNode('zetaris')">
+        <div class="ntitle">2. Zetaris Data Harness</div>
+        <div class="nsub">Federated Virtualization</div>
+      </div>
+      <div class="flow-arrow">⇄</div>
+      <div class="flow-node" data-node="atgresql" onclick="selectNode('atgresql')">
+        <div class="ntitle">3. AtgreSQL Mode B</div>
+        <div class="nsub">PG Wire v3 · TCP_NODELAY</div>
+      </div>
+      <div class="flow-arrow">⇄</div>
+      <div class="flow-node" data-node="ingridge" onclick="selectNode('ingridge')">
+        <div class="ntitle">4. Ingridge OS Gate</div>
+        <div class="nsub">yr-gates · Fail-Closed</div>
+      </div>
+      <div class="flow-arrow">⇄</div>
+      <div class="flow-node" data-node="llm" onclick="selectNode('llm')">
+        <div class="ntitle">5. Local / Edge LLM</div>
+        <div class="nsub">Grounded Output Only</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;" data-i18n="p1_node_spec">Selected Layer Specification &amp; Connector Contract</div>
+        <div class="spec-box" id="node-spec-box"></div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;" data-i18n="p1_smoke_title">Live R030 Mode B PG Wire v3 Smoke Tests (Real atgresql.exe Binary)</div>
+        <table>
+          <thead><tr><th>Test ID</th><th>Result</th><th>SQLSTATE / Rows</th><th>Latency</th></tr></thead>
+          <tbody id="wire-smoke-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="panel" id="panel-2">
+    <h2><span class="panel-tag">PANEL 2</span> <span data-i18n="p2_title">Spatial ZoneMap (.atgz) &amp; Morton Z-Order Pruning Simulator</span></h2>
+    <div class="controls">
+      <div class="ctrl-group">
+        <span class="ctrl-label">PRESET:</span>
+        <button id="pre-w1" class="active" onclick="applyPreset('W1')">W1 Mid-Sel (~26.7%)</button>
+        <button id="pre-w2" onclick="applyPreset('W2')">W2 High-Sel (~0.25%)</button>
+        <button id="pre-w3" onclick="applyPreset('W3')">W3 LIMIT 100</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">LAYOUT:</span>
+        <button id="sim-morton" class="active" onclick="setSimLayout('MORTON_ZORDER')">MORTON_ZORDER</button>
+        <button id="sim-grid" onclick="setSimLayout('GRID_UNSORTED')">GRID_UNSORTED</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="canvas-wrap">
+        <canvas id="zonemap-canvas" width="480" height="320"></canvas>
+        <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;" data-i18n="p2_hint">
+          Drag on canvas to draw a custom BBox query. Blue = scanned &amp; FNV-1a verified chunks; Dark = pruned by .atgz; Amber = anomaly/final-partial (never pruned).
+        </div>
+      </div>
+      <div>
+        <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+          <div class="kpi-card">
+            <div class="klabel" data-i18n="p2_pruned_lbl">ZoneMap Pruning Rate</div>
+            <div class="kval" id="sim-prune-pct">99.46%</div>
+            <div class="ksub" id="sim-prune-sub">Pruned chunks via .atgz</div>
+          </div>
+          <div class="kpi-card">
+            <div class="klabel" data-i18n="p2_scanned_lbl">Scanned &amp; FNV-1a Verified</div>
+            <div class="kval" id="sim-scan-chunks">16 / 2,949</div>
+            <div class="ksub" id="sim-scan-sub">Per-page FNV-1a + whole .atgz</div>
+          </div>
+        </div>
+        <div class="spec-box" id="sim-detail-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="panel" id="panel-3">
+    <h2><span class="panel-tag">PANEL 3</span> <span data-i18n="p3_title">R029 Falsification-Verified WSL2 Linux Benchmarks (PG19 + PostGIS 3.7 vs AtgreSQL)</span></h2>
+    <div class="notice" id="f2-notice"></div>
+    <div class="controls">
+      <div class="ctrl-group">
+        <span class="ctrl-label">SCALE:</span>
+        <button id="sc-100k" onclick="setBenchScale('SCALE_100K')">100K</button>
+        <button id="sc-1m" onclick="setBenchScale('SCALE_1M')">1M</button>
+        <button id="sc-12m" class="active" onclick="setBenchScale('SCALE_12M')">12M (12,078,505)</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">METRIC (F2):</span>
+        <button id="met-wall" class="active" onclick="setBenchMetric('wall')">Wall ms (planning + exec) [Default]</button>
+        <button id="met-exec" onclick="setBenchMetric('exec')">Execution ms (scan only — auxiliary)</button>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">LAYOUT (F1):</span>
+        <button id="lay-morton" class="active" onclick="setBenchLayout('MORTON_ZORDER')">MORTON_ZORDER (PG unclustered)</button>
+        <button id="lay-grid" onclick="setBenchLayout('GRID_UNSORTED')">GRID_UNSORTED (identical layout)</button>
+      </div>
+    </div>
+
+    <div class="grid-3" id="bench-cards"></div>
+
+    <div class="grid-3" style="margin-top:12px;">
+      <div class="kpi-card">
+        <div class="klabel" data-i18n="p3_build_lbl">12M Ingest + Index Build Time</div>
+        <div class="kval">31.19 s vs 115.16 s</div>
+        <div class="ksub">AtgreSQL (--zorder + .atgz) is 3.69x faster than PG19 COPY + CREATE INDEX GIST</div>
+      </div>
+      <div class="kpi-card">
+        <div class="klabel" data-i18n="p3_disk_lbl">12M Total Disk Footprint</div>
+        <div class="kval">1,461 MB vs 2,274 MB</div>
+        <div class="ksub">-35.7% total (.atg8 773 MB + .atgp 688 MB vs PG heap+TOAST+GiST 2,274 MB)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="klabel" data-i18n="p3_countonly_lbl">12M CountOnly I/O Footprint (F6)</div>
+        <div class="kval">773 MB vs 2,274 MB</div>
+        <div class="ksub">Late Materialization skips .atgp (2.94x smaller read working set)</div>
+      </div>
+    </div>
+
+    <div class="r028-card">
+      <div style="font-weight:700;font-size:0.88rem;color:#c7d2fe;margin-bottom:4px;" data-i18n="r028_title">
+        Separate Reference — R028 Persistent Warm Session Latency (10,000 rows · Windows Native · Morton Z-order · n=500) [F5]
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;" data-i18n="r028_warn">
+        Strictly separated from 12M WSL2 benchmarks above: 10K rows is 1/1,208th of 12M and runs on Windows native warm persistent sessions.
+      </div>
+      <div class="grid-2">
+        <div class="spec-box">Mode A (Persistent NDJSON IPC, n=500, 10K rows, Windows native):
+  p50 = 0.3138 ms | p95 = 0.4550 ms | p99 = 0.5851 ms | IQR = 0.0290 ms</div>
+        <div class="spec-box">Mode B (PG Wire v3 TCP_NODELAY, n=500, 10K rows, Windows native):
+  p50 = 1.0482 ms | p95 = 1.3931 ms | p99 = 1.7090 ms | IQR = 0.1013 ms</div>
+      </div>
+    </div>
+
+    <details open>
+      <summary data-i18n="disc_summary">Benchmark Disclosure &amp; Falsification Notes (R029 F1–F7 — English Primary / 日本語副次)</summary>
+      <div style="margin-top:8px;font-size:0.82rem;color:var(--text);">
+        <p><strong>[EN — Primary]</strong></p>
+        <ul>
+          <li><strong>F1 (Layout Asymmetry):</strong> MORTON_ZORDER compares spatially sorted AtgreSQL against unclustered PG19 GiST. Toggle <code>GRID_UNSORTED</code> for apples-to-apples unsorted layout (12M W1: 6.02x wall / 7.48x exec; 12M W2: 0.10x wall / 0.12x exec, slower than PG19 GiST).</li>
+          <li><strong>F2 (Wall vs Execution Boundary):</strong> Default charts show apples-to-apples <code>wall_ms</code> (planning + execution). On 12M W1 (Morton), AtgreSQL achieves 52.19 ms (17.27x) / Mode B TCP 49.63 ms (18.16x) vs PG19 901.13 ms. On 12M W2 (Morton), AtgreSQL <code>execution_ms</code> is 1.04 ms (15.70x vs PG 16.33 ms), but adding ~15.7 ms snapshot/ZoneMap <code>planning_ms</code> brings <code>wall_ms</code> to 16.75 ms (0.98x, parity with PG19 GiST 16.44 ms; Mode B TCP 19.74 ms / 0.83x). On 12M W3, R025→R026 speedup is 111.4x on wall (1,618.24→14.53 ms) vs 13,068x on exec (1,596.92→0.1222 ms); PG19 remains faster (0.131 ms wall / 0.042 ms exec).</li>
+          <li><strong>F3 (PG19 Configuration):</strong> Upstream PG19 + PostGIS 3.7 ran with <code>shared_buffers = 256MB</code> and <code>max_parallel_workers_per_gather = 2</code> (AtgreSQL used 4 threads). On 1M/12M W1, PG19 chose <code>Parallel Seq Scan</code>; on 12M W2, PG19 used <code>Bitmap Heap Scan</code>.</li>
+          <li><strong>F4 (ZoneMap Checksum Scope):</strong> <code>verify_checksum=true</code> verifies the whole <code>.atgz</code> file via FNV-1a + <code>(epoch, segment_digest)</code> binding against <code>MANIFEST.atg</code>, plus per-page FNV-1a on every non-pruned scanned chunk (e.g., 16/2,949 = 0.54% on 12M W2; 789/2,949 = 26.75% on 12M W1).</li>
+          <li><strong>F5 (R028 10K Scale):</strong> Mode A <code>0.3138 ms</code> and Mode B <code>1.0482 ms</code> are measured on 10,000 rows, Windows native, Morton Z-order, warm persistent session (<code>n=500</code>).</li>
+          <li><strong>F6 (Footprint &amp; Cache):</strong> <code>CountOnly</code> reads only <code>.atg8</code> (773 MB vs PG 2,274 MB). W4 measures cold process/session startup over warm OS page cache (<code>drop_caches</code> not invoked; true cold-disk 12M latency is <code>UNKNOWN</code>).</li>
+          <li><strong>F7 (Parity Scope):</strong> W1/W2 <code>COUNT(*)</code> matches PG19 + PostGIS 3.7 100% across all scales/layouts. W3 (<code>LIMIT 100</code>) verified exact row count (<code>== 100</code>) without <code>ORDER BY</code>; exact <code>row_id</code>/WKB subset equality under <code>ORDER BY</code> is not yet tested.</li>
+        </ul>
+        <p><strong>[JA — Secondary / 日本語副次]</strong></p>
+        <ul>
+          <li><strong>F1（整列条件）:</strong> MORTON_ZORDER は整列済み AtgreSQL と未 CLUSTER の PG19 GiST の比較です。同一未整列条件は <code>GRID_UNSORTED</code> トグルで確認できます（12M W1: 6.02x wall / 12M W2: 0.12x exec）。</li>
+          <li><strong>F2（wall_ms 基準）:</strong> デフォルト表示は <code>planning + execution</code> の <code>wall_ms</code> 同士です。12M W2 は <code>execution_ms</code> のみなら 1.04 ms（15.70x）ですが、<code>planning_ms</code>（約 15.7 ms）を含む <code>wall_ms</code> では 16.75 ms（0.98x、PG19 GiST 16.44 ms と互角 / Mode B 19.74 ms = 0.83x）となります。</li>
+          <li><strong>F3（PG19 設定）:</strong> PG19 は <code>shared_buffers=256MB</code>・<code>max_parallel_workers_per_gather=2</code> で計測。W1 は <code>Parallel Seq Scan</code>、W2 は <code>Bitmap Heap Scan</code> が選択されました。</li>
+          <li><strong>F4（ZoneMap 検証範囲）:</strong> <code>.atgz</code> 全体の FNV-1a ＋ epoch 照合 ＋ 非枝刈りチャンクの全ページ FNV-1a を毎クエリ検証します。</li>
+          <li><strong>F5（R028 10K 標本）:</strong> 0.3138 ms / 1.0482 ms は 10,000 行・Windows ネイティブ・Morton Z-order・ウォーム持続セッション（n=500）の実測値であり、12M WSL2 結果とは明確に分離しています。</li>
+          <li><strong>F6（容量・キャッシュ）:</strong> CountOnly の読込対象は 773 MB（.atg8）vs 2,274 MB。W4 はウォームページキャッシュ上の新規プロセス起動であり、真のコールドディスク性能は <code>UNKNOWN</code> です。</li>
+          <li><strong>F7（パリティ範囲）:</strong> W1/W2 の <code>COUNT(*)</code> は 100% 一致。W3（<code>LIMIT 100</code>）は <code>ORDER BY</code> なしの件数一致（100件）検証済みです。</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- PANEL 4 -->
+  <section class="panel" id="panel-4">
+    <h2><span class="panel-tag">PANEL 4</span> <span data-i18n="p4_title">Ingridge OS Fail-Closed Fault Injection (Zero Data Leakage to Zetaris / LLM)</span></h2>
+    <div class="controls" id="fault-buttons">
+      <button class="active" data-fault="normal" onclick="selectFault('normal')">Normal (PASS / exit 0)</button>
+      <button data-fault="bitflip" onclick="selectFault('bitflip')">1-bit Flip (TRIP 105)</button>
+      <button data-fault="srid" onclick="selectFault('srid')">SRID Mismatch (TRIP 101)</button>
+      <button data-fault="stale_epoch" onclick="selectFault('stale_epoch')">Stale .atgz Epoch (TRIP 104)</button>
+      <button data-fault="buf_cap" onclick="selectFault('buf_cap')">&gt;16 MiB Cap (TRIP 212 / 53200)</button>
+      <button data-fault="sigkill_gc" onclick="selectFault('sigkill_gc')">GC SIGKILL (OS flock)</button>
+    </div>
+    <div class="grid-2">
+      <div class="fault-out" id="fault-wire-box"></div>
+      <div class="fault-out" id="fault-gate-box"></div>
+    </div>
+  </section>
+
+  <footer>
+    AtgreSQL Standalone: PostgreSQL License (SPDX: PostgreSQL) · Ingridge OS Integration Layer: Apache-2.0 · Zero External CDN · Governance: HOLD / HUMAN_ONLY · Sealed under R030_SHA256SUMS.txt
+  </footer>
+</div>
+
+<script>
+const DATA = {"cells":{"SCALE_100K|W1_BBOX_COUNT_MID_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_100K","rows":100000,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":26796,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":0,"total_chunks":25,"pruning_pct":0.0,"pg_seq_wall":13.757,"pg_seq_exec":13.637,"pg_gist_wall":7.045,"pg_gist_exec":6.909,"atg_a_wall":4.4665,"atg_a_exec":1.1766,"atg_a_plan":3.3484,"atg_b_wall":5.9631,"r25_a_wall":9.0626,"r25_a_exec":1.6444},"SCALE_100K|W1_BBOX_COUNT_MID_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_100K","rows":100000,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":26796,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":17,"total_chunks":25,"pruning_pct":68.0,"pg_seq_wall":13.757,"pg_seq_exec":13.637,"pg_gist_wall":7.045,"pg_gist_exec":6.909,"atg_a_wall":4.6046,"atg_a_exec":0.717,"atg_a_plan":3.8695,"atg_b_wall":4.195,"r25_a_wall":9.0626,"r25_a_exec":1.6444},"SCALE_100K|W2_BBOX_COUNT_HIGH_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_100K","rows":100000,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":252,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":1,"total_chunks":25,"pruning_pct":4.0,"pg_seq_wall":15.84,"pg_seq_exec":15.743,"pg_gist_wall":0.275,"pg_gist_exec":0.175,"atg_a_wall":5.1041,"atg_a_exec":1.1018,"atg_a_plan":3.5837,"atg_b_wall":5.8205,"r25_a_wall":10.4776,"r25_a_exec":1.7776},"SCALE_100K|W2_BBOX_COUNT_HIGH_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_100K","rows":100000,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":252,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":22,"total_chunks":25,"pruning_pct":88.0,"pg_seq_wall":15.84,"pg_seq_exec":15.743,"pg_gist_wall":0.275,"pg_gist_exec":0.175,"atg_a_wall":3.9213,"atg_a_exec":0.3682,"atg_a_plan":3.5583,"atg_b_wall":4.2545,"r25_a_wall":10.4776,"r25_a_exec":1.7776},"SCALE_100K|W3_BBOX_LIMIT_ROWS|GRID_UNSORTED":{"scale":"SCALE_100K","rows":100000,"workload":"W3_BBOX_LIMIT_ROWS","layout":"GRID_UNSORTED","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":0,"total_chunks":25,"pruning_pct":0.0,"pg_seq_wall":0.135,"pg_seq_exec":0.044,"pg_gist_wall":0.152,"pg_gist_exec":0.049,"atg_a_wall":3.8847,"atg_a_exec":0.1297,"atg_a_plan":3.7508,"atg_b_wall":4.4122,"r25_a_wall":27.5212,"r25_a_exec":16.2058},"SCALE_100K|W3_BBOX_LIMIT_ROWS|MORTON_ZORDER":{"scale":"SCALE_100K","rows":100000,"workload":"W3_BBOX_LIMIT_ROWS","layout":"MORTON_ZORDER","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":17,"total_chunks":25,"pruning_pct":68.0,"pg_seq_wall":0.135,"pg_seq_exec":0.044,"pg_gist_wall":0.152,"pg_gist_exec":0.049,"atg_a_wall":3.2854,"atg_a_exec":0.117,"atg_a_plan":3.1657,"atg_b_wall":4.4634,"r25_a_wall":27.5212,"r25_a_exec":16.2058},"SCALE_1M|W1_BBOX_COUNT_MID_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_1M","rows":1000000,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":267036,"pg_gist_plan_nodes":["Aggregate","Gather","Aggregate","Seq Scan"],"pruned_chunks":0,"total_chunks":245,"pruning_pct":0.0,"pg_seq_wall":69.274,"pg_seq_exec":69.149,"pg_gist_wall":77.716,"pg_gist_exec":77.39,"atg_a_wall":16.5349,"atg_a_exec":11.8873,"atg_a_plan":5.0285,"atg_b_wall":15.5025,"r25_a_wall":24.0646,"r25_a_exec":13.2213},"SCALE_1M|W1_BBOX_COUNT_MID_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_1M","rows":1000000,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":267036,"pg_gist_plan_nodes":["Aggregate","Gather","Aggregate","Seq Scan"],"pruned_chunks":178,"total_chunks":245,"pruning_pct":72.65,"pg_seq_wall":69.274,"pg_seq_exec":69.149,"pg_gist_wall":77.716,"pg_gist_exec":77.39,"atg_a_wall":32.3645,"atg_a_exec":3.7983,"atg_a_plan":28.5937,"atg_b_wall":7.1435,"r25_a_wall":24.0646,"r25_a_exec":13.2213},"SCALE_1M|W2_BBOX_COUNT_HIGH_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_1M","rows":1000000,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":2511,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":0,"total_chunks":245,"pruning_pct":0.0,"pg_seq_wall":61.756,"pg_seq_exec":61.66,"pg_gist_wall":1.466,"pg_gist_exec":1.354,"atg_a_wall":13.5532,"atg_a_exec":9.0021,"atg_a_plan":3.5045,"atg_b_wall":23.328,"r25_a_wall":26.7798,"r25_a_exec":13.3616},"SCALE_1M|W2_BBOX_COUNT_HIGH_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_1M","rows":1000000,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":2511,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":239,"total_chunks":245,"pruning_pct":97.55,"pg_seq_wall":61.756,"pg_seq_exec":61.66,"pg_gist_wall":1.466,"pg_gist_exec":1.354,"atg_a_wall":4.0806,"atg_a_exec":0.7402,"atg_a_plan":3.2397,"atg_b_wall":4.6318,"r25_a_wall":26.7798,"r25_a_exec":13.3616},"SCALE_1M|W3_BBOX_LIMIT_ROWS|GRID_UNSORTED":{"scale":"SCALE_1M","rows":1000000,"workload":"W3_BBOX_LIMIT_ROWS","layout":"GRID_UNSORTED","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":0,"total_chunks":245,"pruning_pct":0.0,"pg_seq_wall":0.127,"pg_seq_exec":0.042,"pg_gist_wall":0.146,"pg_gist_exec":0.046,"atg_a_wall":16.8636,"atg_a_exec":0.1804,"atg_a_plan":16.6822,"atg_b_wall":4.5399,"r25_a_wall":148.4804,"r25_a_exec":129.8477},"SCALE_1M|W3_BBOX_LIMIT_ROWS|MORTON_ZORDER":{"scale":"SCALE_1M","rows":1000000,"workload":"W3_BBOX_LIMIT_ROWS","layout":"MORTON_ZORDER","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":178,"total_chunks":245,"pruning_pct":72.65,"pg_seq_wall":0.127,"pg_seq_exec":0.042,"pg_gist_wall":0.146,"pg_gist_exec":0.046,"atg_a_wall":3.7551,"atg_a_exec":0.1186,"atg_a_plan":3.6371,"atg_b_wall":5.7086,"r25_a_wall":148.4804,"r25_a_exec":129.8477},"SCALE_12M|W1_BBOX_COUNT_MID_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_12M","rows":12078505,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":3225321,"pg_gist_plan_nodes":["Aggregate","Gather","Aggregate","Seq Scan"],"pruned_chunks":0,"total_chunks":2949,"pruning_pct":0.0,"pg_seq_wall":875.207,"pg_seq_exec":875.048,"pg_gist_wall":901.126,"pg_gist_exec":900.994,"atg_a_wall":149.6719,"atg_a_exec":120.4247,"atg_a_plan":24.2097,"atg_b_wall":146.5524,"r25_a_wall":147.828,"r25_a_exec":126.2796},"SCALE_12M|W1_BBOX_COUNT_MID_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_12M","rows":12078505,"workload":"W1_BBOX_COUNT_MID_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":3225321,"pg_gist_plan_nodes":["Aggregate","Gather","Aggregate","Seq Scan"],"pruned_chunks":2160,"total_chunks":2949,"pruning_pct":73.25,"pg_seq_wall":875.207,"pg_seq_exec":875.048,"pg_gist_wall":901.126,"pg_gist_exec":900.994,"atg_a_wall":52.1901,"atg_a_exec":34.6835,"atg_a_plan":18.4805,"atg_b_wall":49.6348,"r25_a_wall":147.828,"r25_a_exec":126.2796},"SCALE_12M|W2_BBOX_COUNT_HIGH_SELECTIVITY|GRID_UNSORTED":{"scale":"SCALE_12M","rows":12078505,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"GRID_UNSORTED","verified_hits":30333,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":0,"total_chunks":2949,"pruning_pct":0.0,"pg_seq_wall":801.821,"pg_seq_exec":801.723,"pg_gist_wall":16.443,"pg_gist_exec":16.332,"atg_a_wall":160.9549,"atg_a_exec":130.9898,"atg_a_plan":22.704,"atg_b_wall":161.768,"r25_a_wall":161.309,"r25_a_exec":140.6701},"SCALE_12M|W2_BBOX_COUNT_HIGH_SELECTIVITY|MORTON_ZORDER":{"scale":"SCALE_12M","rows":12078505,"workload":"W2_BBOX_COUNT_HIGH_SELECTIVITY","layout":"MORTON_ZORDER","verified_hits":30333,"pg_gist_plan_nodes":["Aggregate","Bitmap Heap Scan","Bitmap Index Scan"],"pruned_chunks":2933,"total_chunks":2949,"pruning_pct":99.46,"pg_seq_wall":801.821,"pg_seq_exec":801.723,"pg_gist_wall":16.443,"pg_gist_exec":16.332,"atg_a_wall":16.7521,"atg_a_exec":1.04,"atg_a_plan":15.6341,"atg_b_wall":19.7354,"r25_a_wall":161.309,"r25_a_exec":140.6701},"SCALE_12M|W3_BBOX_LIMIT_ROWS|GRID_UNSORTED":{"scale":"SCALE_12M","rows":12078505,"workload":"W3_BBOX_LIMIT_ROWS","layout":"GRID_UNSORTED","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":0,"total_chunks":2949,"pruning_pct":0.0,"pg_seq_wall":0.129,"pg_seq_exec":0.043,"pg_gist_wall":0.131,"pg_gist_exec":0.042,"atg_a_wall":3.8156,"atg_a_exec":0.1357,"atg_a_plan":3.6629,"atg_b_wall":6.0678,"r25_a_wall":1618.238,"r25_a_exec":1596.9247},"SCALE_12M|W3_BBOX_LIMIT_ROWS|MORTON_ZORDER":{"scale":"SCALE_12M","rows":12078505,"workload":"W3_BBOX_LIMIT_ROWS","layout":"MORTON_ZORDER","verified_hits":100,"pg_gist_plan_nodes":["Limit","Seq Scan"],"pruned_chunks":2160,"total_chunks":2949,"pruning_pct":73.25,"pg_seq_wall":0.129,"pg_seq_exec":0.043,"pg_gist_wall":0.131,"pg_gist_exec":0.042,"atg_a_wall":14.5307,"atg_a_exec":0.1222,"atg_a_plan":14.3777,"atg_b_wall":19.8209,"r25_a_wall":1618.238,"r25_a_exec":1596.9247}},"r028":{"dataset_rows_from_runner":10000,"layout_from_runner":"MORTON_ZORDER","os_from_runner":"Windows_native","mode_a":{"n":500,"p50":0.3138,"p95":0.455,"p99":0.5851,"min":0.2992,"max":1.0221,"iqr":0.029},"mode_b":{"n":500,"p50":1.0482,"p95":1.3931,"p99":1.709,"min":0.9935,"max":2.0084,"iqr":0.1013}},"wire_smoke":[{"test_id":"WIRE_SMOKE_01_SELECT_COUNT","sql":"SELECT COUNT(*) FROM bldg WHERE geom && ST_MakeEnvelope(0,0,50,50,4326);","expected":"CommandComplete SELECT 1, exact count > 0, err=None","observed_count":93786,"command_tag":"SELECT 1","latency_ms":4.6613,"status":"PASS"},{"test_id":"WIRE_SMOKE_02_LIMIT_100","sql":"SELECT row_id, geom FROM bldg WHERE geom && ST_MakeEnvelope(0,0,50,50,4326) LIMIT 100;","expected":"CommandComplete SELECT 100, 100 rows returned","observed_rows":100,"command_tag":"SELECT 100","latency_ms":2.4242,"status":"PASS"},{"test_id":"WIRE_SMOKE_03_UNSUPPORTED_JOIN_0A000","sql":"SELECT a.row_id FROM bldg a JOIN bldg b ON a.row_id = b.row_id;","expected":"Fail-Closed ErrorResponse SQLSTATE 0A000, 0 rows exposed","observed_sqlstate":"0A000","observed_message":"AtgreSQL HOLD (TRIP_208): unsupported SQL construct (JOIN/OR/UNION/subquery rejected)","observed_rows":0,"latency_ms":0.1572,"status":"PASS"},{"test_id":"WIRE_SMOKE_04_BUFFER_EXCEEDED_53200","sql":"SELECT row_id, geom FROM bldg WHERE geom && ST_MakeEnvelope(-1000,-1000,1000,1000,4326);","expected":"Fail-Closed ErrorResponse SQLSTATE 53200 (16 MiB cap), 0 rows exposed","observed_sqlstate":"53200","observed_message":"AtgreSQL HOLD (TRIP_212): result buffer exceeded max_result_buffer_bytes; specify LIMIT","observed_rows":0,"latency_ms":4784.6402,"status":"PASS"}],"build_12m":{"atg_build_sec":31.19,"pg_build_sec":115.16,"speedup":3.69,"atg_total_mb":1461,"atg_atg8_mb":773,"pg_total_mb":2274,"disk_saving_pct":-35.7}};
+let LANG = 'en';
+let BENCH_SCALE = 'SCALE_12M';
+let BENCH_METRIC = 'wall';
+let BENCH_LAYOUT = 'MORTON_ZORDER';
+let SIM_LAYOUT = 'MORTON_ZORDER';
+let SIM_PRESET = 'W2';
+let BBOX = { x0: 0.10, y0: 0.10, x1: 0.15, y1: 0.15 };
+
+const I18N = {
+  en: {
+    title: "Zetaris Data Harness × AtgreSQL × Ingridge OS",
+    subtitle: "R030 Interactive Integration Demo — R029 Adversarial-Falsified Numbers Only (Zero External CDN)",
+    p1_title: "Zetaris Data Harness ⇄ AtgreSQL (Mode B) ⇄ Ingridge OS Topology",
+    p1_desc: "Click any layer below to inspect its exact wire contract, license boundary, and live R030 Mode B PG Wire v3 smoke-test results.",
+    p1_node_spec: "Selected Layer Specification & Connector Contract",
+    p1_smoke_title: "Live R030 Mode B PG Wire v3 Smoke Tests (Real atgresql.exe Binary)",
+    p2_title: "Spatial ZoneMap (.atgz) & Morton Z-Order Pruning Simulator",
+    p2_hint: "Drag on canvas to draw a custom BBox query. Blue = scanned & FNV-1a verified chunks; Dark = pruned by .atgz; Amber = anomaly/final-partial (never pruned).",
+    p2_pruned_lbl: "ZoneMap Pruning Rate",
+    p2_scanned_lbl: "Scanned & FNV-1a Verified",
+    p3_title: "R029 Falsification-Verified WSL2 Linux Benchmarks (PG19 + PostGIS 3.7 vs AtgreSQL)",
+    p3_build_lbl: "12M Ingest + Index Build Time",
+    p3_disk_lbl: "12M Total Disk Footprint",
+    p3_countonly_lbl: "12M CountOnly I/O Footprint (F6)",
+    r028_title: "Separate Reference — R028 Persistent Warm Session Latency (10,000 rows · Windows Native · Morton Z-order · n=500) [F5]",
+    r028_warn: "Strictly separated from 12M WSL2 benchmarks above: 10K rows is 1/1,208th of 12M and runs on Windows native warm persistent sessions.",
+    disc_summary: "Benchmark Disclosure & Falsification Notes (R029 F1–F7 — English Primary / 日本語副次)",
+    p4_title: "Ingridge OS Fail-Closed Fault Injection (Zero Data Leakage to Zetaris / LLM)",
+  },
+  ja: {
+    title: "Zetaris Data Harness × AtgreSQL × Ingridge OS 連携デモ",
+    subtitle: "R030 インタラクティブ統合デモ — R029 敵対的反証済み数値のみ掲載（外部 CDN 0 依存）",
+    p1_title: "Zetaris Data Harness ⇄ AtgreSQL (Mode B) ⇄ Ingridge OS トポロジ",
+    p1_desc: "各レイヤーをクリックすると、PG Wire v3 接続仕様・ライセンス境界・R030 実機スモークテスト結果を確認できます。",
+    p1_node_spec: "選択レイヤーの仕様・コネクタ契約",
+    p1_smoke_title: "R030 Mode B PG Wire v3 実機スモークテスト（実バイナリ atgresql.exe）",
+    p2_title: "空間 ZoneMap (.atgz) & Morton Z-Order 枝刈りシミュレータ",
+    p2_hint: "キャンバス上をドラッグして任意の BBox を指定できます。青＝走査＆FNV-1a 検証済、暗＝.atgz 枝刈り済、黄＝異常/端数頁（枝刈り禁止）。",
+    p2_pruned_lbl: "ZoneMap 枝刈り率",
+    p2_scanned_lbl: "走査＆FNV-1a 検証チャンク",
+    p3_title: "R029 反証済み WSL2 Linux 正面比較（PG19 + PostGIS 3.7 vs AtgreSQL）",
+    p3_build_lbl: "12M 構築＋索引生成時間",
+    p3_disk_lbl: "12M 総ディスク容量",
+    p3_countonly_lbl: "12M CountOnly 参照容量 (F6)",
+    r028_title: "別枠参考 — R028 持続ウォームセッション遅延（10,000 行・Windows ネイティブ・Morton Z-order・n=500）[F5]",
+    r028_warn: "12M WSL2 ベンチマークとは厳格分離：10,000 行（12M の 1/1,208）・Windows ネイティブ実測値です。",
+    disc_summary: "ベンチマーク開示・R029 反証注記（F1〜F7 — 英語正本・日本語副次）",
+    p4_title: "Ingridge OS Fail-Closed 障害注入（Zetaris / LLM への流出ゼロ実証）",
+  }
+};
+
+const NODE_SPECS = {
+  sources: `LAYER: External Data Sources (Outer Federation)
+Role: Cloud Object Storage (S3/GCS), upstream RDBs, Parquet/WKB feeds.
+Boundary: Never directly linked into AtgreSQL; federated via Zetaris Data Harness.`,
+  zetaris: `LAYER: Zetaris Data Harness (Outer Data Virtualization)
+Connector to AtgreSQL: Standard PostgreSQL JDBC / psycopg / PG Wire v3
+  Host/Port: 127.0.0.1:5433 (or sandbox TCP endpoint)
+  Protocol:  PostgreSQL Wire Protocol v3.0 (SSLRequest -> 'N', StartupMessage 196608)
+  Queries:   Simple & Extended Query (SELECT COUNT(*), SELECT row_id, geom ... LIMIT N)
+  Errors:    Unsupported SQL (e.g. JOIN) -> SQLSTATE 0A000 (Fail-Closed)
+             Unbounded >16 MiB result    -> SQLSTATE 53200 (Fail-Closed, 0 bytes leaked)`,
+  atgresql: `LAYER: AtgreSQL Standalone Engine (Inner Deterministic RDB)
+License:    PostgreSQL License (SPDX: PostgreSQL)
+Cleanroom:  0 external Cargo crates, 0 mmap (pread/seek_read only), Linux ldd = 4 libs
+            0 PostGIS / GEOS / PROJ / libpq runtime dependencies
+Integrity:  verify_checksum=true forced on every query (.atgz FNV-1a + epoch/digest
+            binding + per-page FNV-1a on all scanned chunks)
+Pinning:    OS kernel flock (Linux) / LockFileEx (Windows) — 0 PID-reuse / 0 zombie pins`,
+  ingridge: `LAYER: Ingridge OS Gate (yr-gates / Integration Adapter)
+License:    Apache-2.0 (strict out-of-process IPC/Wire boundary from AtgreSQL)
+Contract:   Exit codes {0, 10, 11, 12, 13}; All-or-Nothing buffering (16 MiB cap)
+            Zero bytes published to LLM until CommandComplete / exit 0 verified
+Circuit:    Token-bucket + max-retry guard prevents LLM retry storms (CIRCUIT_OPEN -> exit 13)`,
+  llm: `LAYER: Local / Edge LLM Grounding Consumer
+Guarantee:  Receives ONLY verified, deterministic query results (or clean HOLD status).
+            On any TRIP (101/104/105/212), 0 raw rows and 0 internal paths leak into context.`
+};
+
+const FAULTS = {
+  normal: {
+    wire: `MODE B PG WIRE v3 RESPONSE:
+  Packet: RowDescription + DataRow(s) + CommandComplete ("SELECT 1") + ReadyForQuery ('I')
+  SQLSTATE: 00000 (OK)
+  Bytes Published to Zetaris: Verified payload only (within 16 MiB cap)
+  Checksum: verify_checksum=true (PASS)`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     PASS (exit_code = 0)
+  Trip Cause: NONE (0)
+  Data Leak:  0 unverified bytes
+  Action:     Safe to release grounded result to Zetaris / Local LLM.`
+  },
+  bitflip: {
+    wire: `MODE B PG WIRE v3 RESPONSE:
+  Fault Injected: 1-bit flip on last byte of final ATG8 page (late-page corruption)
+  Packet: ErrorResponse ONLY (Severity=ERROR, Code=XX000, TRIP_CHECKSUM_MISMATCH=105)
+  DataRows Sent Before Error: 0 (All-or-Nothing transactional buffer cleared!)`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     HOLD (exit_code = 12)
+  Trip Cause: TRIP_CHECKSUM_MISMATCH (105)
+  Data Leak:  0 bytes exposed to Zetaris or LLM
+  Action:     Block publication; preserve forensic receipt.`
+  },
+  srid: {
+    wire: `MODE B PG WIRE v3 RESPONSE:
+  Fault Injected: Query SRID 3857 vs Dataset SRID 4326 (U04 9-dim edge case)
+  Packet: ErrorResponse ONLY (Severity=ERROR, Code=22023, TRIP_SRID_MISMATCH=101)
+  DataRows Sent: 0`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     HOLD (exit_code = 11)
+  Trip Cause: TRIP_SRID_MISMATCH (101)
+  Data Leak:  0 bytes exposed to Zetaris or LLM
+  Action:     Reject mismatched spatial reference fail-closed.`
+  },
+  stale_epoch: {
+    wire: `MODE B PG WIRE v3 RESPONSE:
+  Fault Injected: Replaced seg_2.atgz with stale Epoch-1 .atgz (valid FNV-1a, wrong epoch)
+  Packet: ErrorResponse ONLY (Code=XX000, TRIP_EPOCH_EXPIRED=104)
+  Check:  .atgz header (epoch, segment_digest) != MANIFEST.atg -> immediate abort`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     HOLD (exit_code = 12)
+  Trip Cause: TRIP_EPOCH_EXPIRED (104)
+  Data Leak:  0 bytes exposed to Zetaris or LLM
+  Action:     Prevent stale ZoneMap pruning; fail closed.`
+  },
+  buf_cap: {
+    wire: `MODE B PG WIRE v3 RESPONSE (LIVE VERIFIED IN R030 WIRE_SMOKE_04):
+  Fault Injected: Unbounded SELECT row_id, geom on 350,000 rows (>16 MiB output)
+  Packet: ErrorResponse ONLY (Severity=ERROR, Code=53200, TRIP_RESULT_BUFFER_EXCEEDED=212)
+  Message: "Result buffer exceeded 16 MiB cap; specify LIMIT"
+  DataRows Sent: 0 (0 bytes leaked, 0 OOM)`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     HOLD (exit_code = 11)
+  Trip Cause: TRIP_RESULT_BUFFER_EXCEEDED (212)
+  Data Leak:  0 bytes exposed; Zetaris receives standard PG SQLSTATE 53200
+  Action:     Require LIMIT pushdown from Zetaris / LLM.`
+  },
+  sigkill_gc: {
+    wire: `OS KERNEL FILE-LOCK PROTECTION (VERIFIED ON WINDOWS LockFileEx & LINUX flock):
+  Step 1: Live reader holds LOCK_SH on seg_1.pin -> Compaction/GC tries LOCK_EX|LOCK_NB
+          Result: EWOULDBLOCK -> seg_1.atg8 PRESERVED (0 dangling references!)
+  Step 2: Reader killed with SIGKILL / TerminateProcess -> OS kernel releases FD lock
+  Step 3: Next GC acquires LOCK_EX|LOCK_NB immediately -> seg_1.atg8 safely reclaimed`,
+    gate: `INGRIDGE OS (yr-gates) VERDICT:
+  Status:     SAFE_CONCURRENT_RECOVERY (1,000-race: 0 errors)
+  Live Reader Reclaimed: FALSE (structurally prevented by OS kernel)
+  Orphan Pin Deadlock:   ELIMINATED (zero lease-expiry or PID-reuse hazard)`
+  }
+};
+
+function setLang(l) {
+  LANG = l;
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.getElementById('btn-ja').classList.toggle('active', l === 'ja');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[l][k]) el.textContent = I18N[l][k];
+  });
+  renderBench();
+}
+
+function selectNode(id) {
+  document.querySelectorAll('.flow-node').forEach(n => n.classList.toggle('selected', n.dataset.node === id));
+  document.getElementById('node-spec-box').textContent = NODE_SPECS[id];
+}
+
+function renderWireSmoke() {
+  const tb = document.getElementById('wire-smoke-tbody');
+  tb.innerHTML = DATA.wire_smoke.map(t => {
+    const info = t.observed_sqlstate ? `SQLSTATE ${t.observed_sqlstate} (0 rows)` :
+                 (t.observed_count !== undefined ? `count=${t.observed_count}` : `${t.observed_rows} rows`);
+    return `<tr><td>${t.test_id}</td><td class="status-pass">${t.status}</td><td>${info}</td><td>${t.latency_ms} ms</td></tr>`;
+  }).join('');
+}
+
+function setBenchScale(s) {
+  BENCH_SCALE = s;
+  ['sc-100k','sc-1m','sc-12m'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(s === 'SCALE_100K' ? 'sc-100k' : s === 'SCALE_1M' ? 'sc-1m' : 'sc-12m').classList.add('active');
+  renderBench();
+}
+function setBenchMetric(m) {
+  BENCH_METRIC = m;
+  document.getElementById('met-wall').classList.toggle('active', m === 'wall');
+  document.getElementById('met-exec').classList.toggle('active', m === 'exec');
+  renderBench();
+}
+function setBenchLayout(l) {
+  BENCH_LAYOUT = l;
+  document.getElementById('lay-morton').classList.toggle('active', l === 'MORTON_ZORDER');
+  document.getElementById('lay-grid').classList.toggle('active', l === 'GRID_UNSORTED');
+  renderBench();
+}
+
+function renderBench() {
+  const notice = document.getElementById('f2-notice');
+  if (BENCH_METRIC === 'wall') {
+    notice.textContent = LANG === 'en'
+      ? "F2 Default Mode: Comparing apples-to-apples wall_ms (planning_ms + execution_ms). On 12M W2 (Morton), AtgreSQL is 16.75 ms vs PG19 GiST 16.44 ms (0.98x parity); on 12M W1, AtgreSQL wins 17.27x (Mode A) / 18.16x (Mode B TCP)."
+      : "F2 デフォルト表示：planning_ms + execution_ms の wall_ms 同士を比較中。12M W2（Morton）は 16.75 ms vs PG19 GiST 16.44 ms（0.98x 互角）、12M W1 は 17.27x（Mode A）/ 18.16x（Mode B TCP）の大幅優位です。";
+  } else {
+    notice.textContent = LANG === 'en'
+      ? "F2 Auxiliary Mode: execution_ms ONLY (excludes AtgreSQL ~15.7 ms snapshot/ZoneMap planning_ms on 12M). Do NOT cite 15.70x (W2) or 13,068x (W3) as end-to-end wall speedup."
+      : "F2 補助表示：execution_ms のみ（12M における AtgreSQL 側の planning_ms 約 15.7 ms を除外）。15.70x（W2）や 13,068x（W3）をエンドツーエンドの wall 高速化として単独掲出しないでください。";
+  }
+
+  const wls = [
+    { id: 'W1_BBOX_COUNT_MID_SELECTIVITY', title: 'W1 Mid-Sel (~26.7%) COUNT(*)' },
+    { id: 'W2_BBOX_COUNT_HIGH_SELECTIVITY', title: 'W2 High-Sel (~0.25%) COUNT(*)' },
+    { id: 'W3_BBOX_LIMIT_ROWS', title: 'W3 LIMIT 100 Late Mat.' }
+  ];
+
+  const html = wls.map(w => {
+    const c = DATA.cells[`${BENCH_SCALE}|${w.id}|${BENCH_LAYOUT}`];
+    const isWall = BENCH_METRIC === 'wall';
+    const pgVal = isWall ? c.pg_gist_wall : c.pg_gist_exec;
+    const atgA = isWall ? c.atg_a_wall : c.atg_a_exec;
+    const atgB = c.atg_b_wall;
+    const ratioA = pgVal / atgA;
+    const ratioB = c.pg_gist_wall / atgB;
+    const maxV = Math.max(pgVal, atgA, isWall ? atgB : 0, 0.001);
+    const pct = v => Math.max(2, Math.min(100, (v / maxV) * 100)).toFixed(1);
+    const r25Val = isWall ? c.r25_a_wall : c.r25_a_exec;
+    const r25To26 = r25Val / atgA;
+    const ratioCls = ratioA >= 1.05 ? 'status-pass' : (ratioA >= 0.9 ? 'status-warn' : 'status-hold');
+
+    return `<div class="kpi-card">
+      <div style="font-weight:700;font-size:0.88rem;margin-bottom:4px;">${w.title}</div>
+      <div style="font-size:0.74rem;color:var(--muted);font-family:var(--mono);margin-bottom:8px;">
+        Hits: ${c.verified_hits.toLocaleString()} · Pruned: ${c.pruned_chunks}/${c.total_chunks} (${c.pruning_pct}%)<br>
+        PG Plan: ${c.pg_gist_plan_nodes.join(' → ')}
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>PG19 + GiST (${isWall ? 'wall' : 'exec'})</span><span>${pgVal.toFixed(2)} ms</span></div>
+        <div class="bar-track"><div class="bar-fill bar-pg" style="width:${pct(pgVal)}%"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-head"><span>AtgreSQL Mode A (${isWall ? 'wall' : 'exec'})</span><span>${atgA.toFixed(2)} ms (<span class="${ratioCls}">${ratioA.toFixed(2)}x</span>)</span></div>
+        <div class="bar-track"><div class="bar-fill bar-atg-a" style="width:${pct(atgA)}%"></div></div>
+      </div>
+      ${isWall ? `<div class="bar-row">
+        <div class="bar-head"><span>AtgreSQL Mode B TCP (wall)</span><span>${atgB.toFixed(2)} ms (${ratioB.toFixed(2)}x)</span></div>
+        <div class="bar-track"><div class="bar-fill bar-atg-b" style="width:${pct(atgB)}%"></div></div>
+      </div>` : `<div style="font-size:0.74rem;color:var(--warn);font-family:var(--mono);margin-top:6px;">
+        Mode A planning_ms = ${c.atg_a_plan.toFixed(2)} ms (excluded here; wall_ms = ${c.atg_a_wall.toFixed(2)} ms)
+      </div>`}
+      <div style="font-size:0.73rem;color:var(--muted);font-family:var(--mono);margin-top:8px;border-top:1px solid var(--border);padding-top:6px;">
+        R025→R026 (${isWall ? 'wall' : 'exec'}): ${r25Val.toFixed(2)} → ${atgA.toFixed(2)} ms (${r25To26.toFixed(1)}x)
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('bench-cards').innerHTML = html;
+}
+
+// PANEL 2: Spatial ZoneMap Canvas Simulator
+const canvas = document.getElementById('zonemap-canvas');
+const ctx = canvas.getContext('2d');
+let dragging = false, dragStart = null;
+
+function applyPreset(p) {
+  SIM_PRESET = p;
+  ['pre-w1','pre-w2','pre-w3'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(p === 'W1' ? 'pre-w1' : p === 'W2' ? 'pre-w2' : 'pre-w3').classList.add('active');
+  if (p === 'W1' || p === 'W3') BBOX = { x0: 0.0, y0: 0.0, x1: 0.50, y1: 0.50 };
+  else BBOX = { x0: 0.10, y0: 0.10, x1: 0.15, y1: 0.15 };
+  drawCanvas();
+}
+function setSimLayout(l) {
+  SIM_LAYOUT = l;
+  document.getElementById('sim-morton').classList.toggle('active', l === 'MORTON_ZORDER');
+  document.getElementById('sim-grid').classList.toggle('active', l === 'GRID_UNSORTED');
+  drawCanvas();
+}
+
+function drawCanvas() {
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#090e1c';
+  ctx.fillRect(0, 0, W, H);
+
+  const cols = 16, rows = 12;
+  const cw = W / cols, ch = H / rows;
+  let scannedCells = 0, totalCells = cols * rows;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cx0 = c / cols, cy0 = r / rows, cx1 = (c + 1) / cols, cy1 = (r + 1) / rows;
+      const isFinalPartial = (r === rows - 1 && c === cols - 1);
+      const intersects = !(cx1 < BBOX.x0 || cx0 > BBOX.x1 || cy1 < BBOX.y0 || cy0 > BBOX.y1);
+      const scanned = (SIM_LAYOUT === 'GRID_UNSORTED') || intersects || isFinalPartial;
+      if (scanned) scannedCells++;
+
+      if (isFinalPartial) ctx.fillStyle = '#92400e';
+      else if (scanned) ctx.fillStyle = '#0284c7';
+      else ctx.fillStyle = '#111827';
+      ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+    }
+  }
+
+  // Draw query BBox
+  ctx.strokeStyle = '#fde047';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(BBOX.x0 * W, BBOX.y0 * H, (BBOX.x1 - BBOX.x0) * W, (BBOX.y1 - BBOX.y0) * H);
+
+  // Sync with exact 12M R029 numbers if preset matches, else proportional to 2,949 chunks
+  const totalChunks = 2949;
+  let pruned, scanned, pct;
+  if (SIM_PRESET && (Math.abs(BBOX.x1 - BBOX.x0 - 0.50) < 0.01 || Math.abs(BBOX.x1 - BBOX.x0 - 0.05) < 0.01)) {
+    const wl = SIM_PRESET === 'W2' ? 'W2_BBOX_COUNT_HIGH_SELECTIVITY' : (SIM_PRESET === 'W3' ? 'W3_BBOX_LIMIT_ROWS' : 'W1_BBOX_COUNT_MID_SELECTIVITY');
+    const c = DATA.cells[`SCALE_12M|${wl}|${SIM_LAYOUT}`];
+    pruned = c.pruned_chunks;
+    scanned = c.total_chunks - c.pruned_chunks;
+    pct = c.pruning_pct;
+  } else {
+    scanned = Math.max(1, Math.round((scannedCells / totalCells) * totalChunks));
+    pruned = totalChunks - scanned;
+    pct = +(pruned / totalChunks * 100).toFixed(2);
+  }
+  document.getElementById('sim-prune-pct').textContent = `${pct}%`;
+  document.getElementById('sim-prune-sub').textContent = `${pruned.toLocaleString()} / ${totalChunks.toLocaleString()} chunks skipped via .atgz`;
+  document.getElementById('sim-scan-chunks').textContent = `${scanned.toLocaleString()} / ${totalChunks.toLocaleString()}`;
+  document.getElementById('sim-detail-box').textContent =
+`12M Segment ZoneMap (.atgz, 141.6 KB, 2,949 chunks × 256 KB):
+  Layout Mode:     ${SIM_LAYOUT}
+  Query BBox:      [${(BBOX.x0*100).toFixed(1)}, ${(BBOX.y0*100).toFixed(1)}, ${(BBOX.x1*100).toFixed(1)}, ${(BBOX.y1*100).toFixed(1)}] (SRID 4326)
+  .atgz Integrity: Whole-file FNV-1a + (epoch, segment_digest) vs MANIFEST.atg
+  Non-Pruned Scan: ${scanned.toLocaleString()} chunks (${(scanned/totalChunks*100).toFixed(2)}%) — every page FNV-1a verified
+  Anomaly / Final: ZONE_FLAG_FINAL_PARTIAL & anomaly chunks are NEVER pruned (FN=0)`;
+}
+
+canvas.addEventListener('mousedown', e => {
+  const r = canvas.getBoundingClientRect();
+  dragging = true;
+  SIM_PRESET = null;
+  dragStart = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+});
+canvas.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  const r = canvas.getBoundingClientRect();
+  const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+  BBOX = { x0: Math.min(dragStart.x, x), y0: Math.min(dragStart.y, y), x1: Math.max(dragStart.x, x), y1: Math.max(dragStart.y, y) };
+  drawCanvas();
+});
+window.addEventListener('mouseup', () => { dragging = false; });
+
+function selectFault(id) {
+  document.querySelectorAll('#fault-buttons button').forEach(b => b.classList.toggle('active', b.dataset.fault === id));
+  document.getElementById('fault-wire-box').textContent = FAULTS[id].wire;
+  document.getElementById('fault-gate-box').textContent = FAULTS[id].gate;
+}
+
+selectNode('zetaris');
+renderWireSmoke();
+applyPreset('W2');
+renderBench();
+selectFault('normal');
+</script>
+</body>
+</html>

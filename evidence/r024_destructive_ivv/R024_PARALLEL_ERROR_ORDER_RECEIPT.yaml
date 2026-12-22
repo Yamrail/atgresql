@@ -1,0 +1,15 @@
+schema: R024_PARALLEL_ERROR_ORDER_RECEIPT
+date: '2026-12-22'
+ordering:
+- PAGE_SEQ_ASC
+- VALIDATION_STAGE_ASC
+- TRIP_CAUSE_ASC
+suite: SUITE_E
+expected_min_page_seq: 35
+expected_trip: 101
+worker_results:
+  '1': 101
+  '2': 101
+  '4': 101
+  '8': 101
+status: PASS

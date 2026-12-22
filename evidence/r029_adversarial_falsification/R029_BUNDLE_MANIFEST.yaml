@@ -1,0 +1,64 @@
+schema_version: '1.0'
+task_id: ATGRESQL_R029_BENCHMARK_FALSIFICATION_AND_ZIP_EXPORT
+generated_at_utc: '2026-12-22T02:19:05Z'
+governance_status: HOLD
+human_gate: HUMAN_ONLY
+manifest_note: R029_BUNDLE_MANIFEST.yaml itself is excluded from included_files to avoid circular self-hashing; all 14 other
+  files inside the archive are listed and SHA-256 verified.
+included_files:
+- zip_path: atgresql_r029_falsification_bundle/R029_ADVERSARIAL_FALSIFICATION_REPORT.md
+  original_path: generated_in_r029
+  size_bytes: 8311
+  sha256: 5873690a69b32b5488dd0f4b821c0030abc3da96f9b57384b3a3b42a2434d8d7
+- zip_path: atgresql_r029_falsification_bundle/R029_CORRECTED_CLAIMS_TABLE.yaml
+  original_path: generated_in_r029
+  size_bytes: 3672
+  sha256: d1f67f85433836a8c1698451228609bccf9f63e629da5deb4be256d13a10ff9a
+- zip_path: atgresql_r029_falsification_bundle/R029_NUMERICAL_RECONCILIATION.json
+  original_path: generated_in_r029
+  size_bytes: 54392
+  sha256: a887e0d36403326272ec3be9ae13227aa74d3d915b490e61e2c0a661db08d0ff
+- zip_path: atgresql_r029_falsification_bundle/r025_upstream_comparison/R025_SHA256SUMS.txt
+  original_path: <WORKSPACE_ROOT>\r025_upstream_comparison\R025_SHA256SUMS.txt
+  size_bytes: 381
+  sha256: 920e0d8500b34c2c559e4956c6c86498b944c4abda5149febbd1f4cc41689404
+- zip_path: atgresql_r029_falsification_bundle/r025_upstream_comparison/r025_benchmark_summary_flat.jsonl
+  original_path: <WORKSPACE_ROOT>\r025_upstream_comparison\r025_benchmark_summary_flat.jsonl
+  size_bytes: 23704
+  sha256: 7bcccd9c8499f7bf8252cdeb175ebe764819de4547746c4063eaf71dbca34eb6
+- zip_path: atgresql_r029_falsification_bundle/r025_upstream_comparison/r025_pg19_vs_atgresql_raw.json
+  original_path: <WORKSPACE_ROOT>\r025_upstream_comparison\r025_pg19_vs_atgresql_raw.json
+  size_bytes: 78961
+  sha256: dafaf2eea002bb3c1217a7936927ccc238f6883e59add2e83ee63dae5851be34
+- zip_path: atgresql_r029_falsification_bundle/r026_optimization_rebench/ATGRESQL_R026_OPTIMIZATION_AND_BENCHMARK_REPORT.md
+  original_path: <WORKSPACE_ROOT>\r026_optimization_rebench\ATGRESQL_R026_OPTIMIZATION_AND_BENCHMARK_REPORT.md
+  size_bytes: 5608
+  sha256: 448b17250b5fe4bc540d370d268617795c226ec13c986990fb7e1644de22d9c6
+- zip_path: atgresql_r029_falsification_bundle/r026_optimization_rebench/R026_SHA256SUMS.txt
+  original_path: <WORKSPACE_ROOT>\r026_optimization_rebench\R026_SHA256SUMS.txt
+  size_bytes: 392
+  sha256: 55890adc0a874dfcc66e66f77df441312d1cc449ea0b6d6ba9e6da3ef1692f3e
+- zip_path: atgresql_r029_falsification_bundle/r026_optimization_rebench/r026_benchmark_summary_flat.jsonl
+  original_path: <WORKSPACE_ROOT>\r026_optimization_rebench\r026_benchmark_summary_flat.jsonl
+  size_bytes: 23607
+  sha256: a40bbbe6dc89cf4e6dfaf7193c7a8b84c91d2a2bf4cd8a3fa90c6fdcfd353e1a
+- zip_path: atgresql_r029_falsification_bundle/r026_optimization_rebench/r026_pg19_vs_atgresql_raw.json
+  original_path: <WORKSPACE_ROOT>\r026_optimization_rebench\r026_pg19_vs_atgresql_raw.json
+  size_bytes: 75502
+  sha256: 6d8466e8b88a98d6b15cd453420e159f61b9632c16bc6c4a5913fe4362baf758
+- zip_path: atgresql_r029_falsification_bundle/r028_remediation_closure/ATGRESQL_R028_CLOSURE_REPORT.md
+  original_path: <WORKSPACE_ROOT>\r028_remediation_closure\ATGRESQL_R028_CLOSURE_REPORT.md
+  size_bytes: 4402
+  sha256: 2847419956596d018cc0c270093dbfe380cbe5f42c6b2d730e7fcc7d513b4003
+- zip_path: atgresql_r029_falsification_bundle/r028_remediation_closure/R028_LICENSE_AND_BUILD_PROVENANCE_AUDIT.yaml
+  original_path: <WORKSPACE_ROOT>\r028_remediation_closure\R028_LICENSE_AND_BUILD_PROVENANCE_AUDIT.yaml
+  size_bytes: 1350
+  sha256: 09894662985656ec9a0d1e7399c6da061480187af30e470a82a46757b75a9f37
+- zip_path: atgresql_r029_falsification_bundle/r028_remediation_closure/R028_PERFORMANCE_RAW_SAMPLES.jsonl
+  original_path: <WORKSPACE_ROOT>\r028_remediation_closure\R028_PERFORMANCE_RAW_SAMPLES.jsonl
+  size_bytes: 88158
+  sha256: 660dc46160dcc14947e26304849c4345a8b787611044a57b4c189d3c171a9b2b
+- zip_path: atgresql_r029_falsification_bundle/r028_remediation_closure/R028_SHA256SUMS.txt
+  original_path: <WORKSPACE_ROOT>\r028_remediation_closure\R028_SHA256SUMS.txt
+  size_bytes: 903
+  sha256: f546a4250a4f3ac6de3a35238f2c7c67de7375f0273908f3785e3a558c2fbb44

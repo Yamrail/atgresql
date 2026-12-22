@@ -1,0 +1,9 @@
+[package]
+name = "atgresql-wire"
+version = "0.2.0"
+edition = "2021"
+license = "PostgreSQL"
+
+[dependencies]
+atgresql-core = { path = "../atgresql-core" }
+atgresql-storage = { path = "../atgresql-storage" }

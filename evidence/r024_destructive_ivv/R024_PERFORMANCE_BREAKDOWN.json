@@ -1,0 +1,12 @@
+{
+  "schema": "R024_PERFORMANCE_BREAKDOWN",
+  "date": "2026-12-22",
+  "rule": "microbenchmark_speedup_implies_e2e_speedup: false",
+  "e2e_1m_simd_p50_ms": 31.0504,
+  "e2e_1m_scalar_p50_ms": 36.381,
+  "e2e_1m_mode_b_p50_ms": 116.1916,
+  "e2e_12m_simd_p50_ms": 335.9966,
+  "e2e_12m_scalar_p50_ms": 456.9979,
+  "e2e_12m_mode_b_count_ms": 361.6573,
+  "e2e_12m_gb_per_sec": 2.3007
+}

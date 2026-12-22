@@ -1,0 +1,6 @@
+schema: R024_SIMD_SCALAR_PARITY_RECEIPT
+date: '2026-12-22'
+scale_1m_parity: true
+scale_12m_parity: true
+u04_edge_cases_parity: true
+mismatches: 0

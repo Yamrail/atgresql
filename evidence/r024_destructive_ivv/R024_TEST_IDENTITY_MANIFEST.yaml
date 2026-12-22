@@ -1,0 +1,8 @@
+schema: R024_TEST_IDENTITY_MANIFEST
+date: '2026-12-22'
+target_binary: atgresql-standalone/target/release/atgresql.exe
+target_binary_sha256: a2b0cf6c5fe7d95943fc9cb8c59aff1ce9131fe86a195e1204aa34cd07967a9f
+harness_path: r024_destructive_ivv/run_r024_full_ivv.py
+harness_sha256: dc092bdc70a13788131bee71c7b1aeac8ba1421a5ef303e119fca895734cae4f
+sandbox_root: <WORKSPACE_ROOT>\r024_destructive_ivv\sandbox_dbs
+canonical_repo_mutated: false

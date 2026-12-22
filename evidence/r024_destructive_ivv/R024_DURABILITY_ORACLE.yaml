@@ -1,0 +1,14 @@
+schema: R024_DURABILITY_ORACLE
+date: '2026-12-22'
+commit_order:
+- SEGMENT_WRITE_AND_FSYNC
+- WAL_APPEND_AND_FSYNC
+- MANIFEST_TMP_FSYNC
+- MANIFEST_ATOMIC_RENAME
+- DIR_SYNC
+- COMMIT_ACKNOWLEDGED
+acknowledged_commits_preserved: 100%
+partial_transactions_exposed: 0
+duplicate_replays: 0
+checkpoints_proven_and_killed: 14
+process_kill_implies_power_loss_safety: false

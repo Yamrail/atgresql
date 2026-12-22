@@ -1,0 +1,37 @@
+schema: R028_LICENSE_AND_BUILD_PROVENANCE_AUDIT
+version: '1.0'
+date: '2026-12-22'
+atgresql_standalone:
+  spdx: PostgreSQL
+  license_file: atgresql-standalone/LICENSE
+  license_sha256: c594927fc6e1bbb49be002aa8bdf361313466e3f4f2abe188c35c145bd65bc42
+  external_cargo_crates: 0
+  windows_binary_sha256: 703081863016bc615a66be9ea6f405073df1d1dacdbe42c8b80e2fa67bc2a905
+  linux_binary_sha256: 9cff9305c1c6cac91f5b4e30ef0d38543775bbfd30c45010ed1cb22658ae72d6
+  linux_ldd_count: 4
+  linux_ldd_libs:
+  - linux-vdso.so.1 (0x00007516fcc99000)
+  - libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007516fcbb4000)
+  - libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007516fc800000)
+  - /lib64/ld-linux-x86-64.so.2 (0x00007516fcc9b000)
+  gpl_or_postgis_deps: 0
+ingridge_os_integration_layer:
+  spdx: Apache-2.0
+  license_file: r027_ingridge_os_integration/ingridge_atgresql_adapter/LICENSE
+  adapter_file: r027_ingridge_os_integration/ingridge_atgresql_adapter/adapter.py
+  ipc_boundary: Strict out-of-process Mode A (NDJSON) / Mode B (localhost PG Wire v3); 0 crate linking.
+independent_perf_recalculation:
+  mode_a:
+    n: 500
+    cold_first_ms: 0.4977
+    p50_ms: 0.3138
+    p95_ms: 0.455
+    p99_ms: 0.5851
+    iqr_ms: 0.029
+  mode_b:
+    n: 500
+    cold_first_ms: 1.3846
+    p50_ms: 1.0482
+    p95_ms: 1.3931
+    p99_ms: 1.709
+    iqr_ms: 0.1013

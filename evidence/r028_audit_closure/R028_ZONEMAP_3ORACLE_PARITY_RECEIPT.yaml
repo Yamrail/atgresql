@@ -1,0 +1,29 @@
+schema: R028_ZONEMAP_3ORACLE_PARITY_RECEIPT
+version: '1.0'
+date: '2026-12-22'
+workstream: REM_03_ZONEMAP_EPOCH_BINDING_AND_ORACLE
+responsibility_boundary_statement: Runtime verifies (1) .atgz FNV-1a checksum integrity and (2) strict (epoch, segment_digest)
+  binding against MANIFEST.atg (mismatch -> immediate TRIP 104/105 HOLD). Runtime cannot detect a checksum-valid forged BBox
+  without scanning every page; BBox semantic soundness is guaranteed by builder/compactor 3-oracle differential testing and
+  mandatory non-pruning of anomaly/final-partial chunks.
+stale_zonemap_epoch_test:
+  exit_code: 11
+  trip_cause: 104
+  status: FAIL_CLOSED_PASS
+three_oracle_parity_cases:
+  UPDATED_ROW_OUTSIDE_OLD_RANGE:
+    zonemap_hits: 1
+    full_scan_hits: 1
+    scalar_ref_hits: 1
+    exact_3oracle_parity: true
+  FLOAT_BOUNDARY_ROUNDING:
+    zonemap_hits: 67
+    full_scan_hits: 67
+    scalar_ref_hits: 67
+    exact_3oracle_parity: true
+  FINAL_PARTIAL_PAGE_FULL_EXTENT:
+    zonemap_hits: 130
+    full_scan_hits: 130
+    scalar_ref_hits: 130
+    exact_3oracle_parity: true
+mismatches: 0

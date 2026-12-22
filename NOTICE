@@ -1,0 +1,20 @@
+AtgreSQL Standalone + Ingridge OS Integration Notice
+====================================================
+
+1. AtgreSQL Standalone Engine (crates/atgresql-core, crates/atgresql-storage,
+   crates/atgresql-wire, crates/atgresql-cli)
+   License: PostgreSQL License (SPDX: PostgreSQL) — see LICENSE-POSTGRESQL
+   Cleanroom Invariants:
+     - 0 external Cargo crates
+     - 0 mmap usage (POSIX pread / Win32 seek_read only)
+     - 0 PostgreSQL / PostGIS / GEOS / PROJ / GPL runtime or link dependencies
+     - Linux release binary ldd = 4 system libraries only
+
+2. Ingridge OS Integration Layer, Interactive Demo & Verification Evidence
+   (integration/ingridge-os/, demo/, evidence/)
+   License: Apache License 2.0 (SPDX: Apache-2.0) — see LICENSE-APACHE
+
+3. Process Boundary:
+   AtgreSQL Standalone and the Ingridge OS Integration Layer communicate strictly
+   over out-of-process boundaries (Mode A: Strict NDJSON IPC, Mode B: PG Wire v3 TCP).
+   No GPL-2.0-or-later code or binary artifacts from legacy PG 19 extensions are included.

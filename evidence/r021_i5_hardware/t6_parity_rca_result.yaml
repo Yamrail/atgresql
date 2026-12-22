@@ -1,0 +1,69 @@
+schema: ATGRESQL_R021_T6_PARITY_RCA_RESULT
+version: "1.0"
+date: "2026-12-22"
+task_id: ATGRESQL_ANTIGRAVITY_I5_HARDWARE_VERIFICATION_R021
+phase: P1_R019_P0_06_T6_PARITY_RCA
+gate_target: G_DESIGN_03
+
+governance:
+  status: HOLD
+  human_gate: HUMAN_ONLY
+  canonical_repo_mutated: false
+  oracle_boundary: "Out-of-process PostGIS 3.7.1dev & R011 runner source inspection; zero GPL/PostGIS code linking."
+
+observed_discrepancy:
+  source: "R011_P2_02_ATGRESQL_RECEIPT.json (T6_POSITIVE_CONTROLS)"
+  query_bbox_f64: { xmin: 0.0, ymin: 0.0, xmax: 50.0, ymax: 50.0, srid: 4326 }
+  postgis_ground_truth_count: 26796
+  sidecar_path_a_count: 26861
+  sidecar_path_b_count: 26861
+  delta_rows: 65
+
+root_cause_verdict:
+  primary_cause: "H2_DATASET_GENERATION_MISMATCH (100% of 65 rows; 0 unexplained)"
+  unexplained_differences: 0
+  defect_location: "scripts/r011_p2_02_atgresql_runner.py:117-126 (build_uniform_sidecar partial trailing page loop)"
+  mechanism: >
+    For target_rows = 100,000 and SIDECAR_MAX_ROWS_PER_PAGE = 224, there are 446 full pages
+    (99,904 rows) and 1 partial trailing page (page_seq = 446, rem_rows = 96, row IDs 99,905..100,000).
+    In PostgreSQL table r011_bench_100k, those 96 rows have global index idx = 99,904..99,999,
+    giving y_idx = (idx // 64) % 56 in {49, 50} -> gy in {87.5, 89.285714...} > 50.0 (0 hits).
+    However, build_uniform_sidecar() reset the loop variable to j = 0..95 instead of global_idx = 99,904 + j,
+    producing y_idx in {0, 1} -> gy in {0.0, 1.785714...} <= 50.0, which generated 33 (j=0..32) + 32 (j=64..95)
+    = 65 extra hits exclusively on page 446.
+  core_engine_defect: false
+  postgis_oracle_defect: false
+
+hypothesis_classification:
+  H1_FLOAT4_BOX2D_ROUNDING:
+    matched_rows: 0
+    verdict: RULED_OUT
+    evidence: "PG f64 exact BBox count (26,796) == PG f32 BOX2D count (26,796); 0 boundary rounding differences on [0,50]x[0,50]."
+  H2_DATASET_GENERATION_MISMATCH:
+    matched_rows: 65
+    verdict: CONFIRMED_PRIMARY_ROOT_CAUSE
+    evidence: "All 65 differing rows lie in S_sc \\ S_pg (S_pg \\ S_sc = 0) on page_seq = 446, slots 0..32 and 64..95 (row_id 99905..99937 and 99969..100000)."
+  H3_QUERY_PARSING_PRECISION:
+    matched_rows: 0
+    verdict: RULED_OUT
+    evidence: "0.0 and 50.0 are exact dyadic IEEE-754 integers in both float32 and float64."
+  H4_PAGE_BOUNDARY_HANDLING_IN_CORE:
+    matched_rows: 0
+    verdict: RULED_OUT
+    evidence: "atgresql-core (core.rs) accurately evaluated the exact coordinates written into page 446."
+
+sample_diff_rows:
+  total_symmetric_diff: 65
+  pages_involved: [446]
+  first_3_rows:
+    - { row_id: 99905, page_seq: 446, slot: 0, pg_bbox_f64: [0.0, 87.5, 0.01, 87.51], sidecar_bbox_f64: [0.0, 0.0, 0.01, 0.01], pg_hit: false, sidecar_hit: true }
+    - { row_id: 99906, page_seq: 446, slot: 1, pg_bbox_f64: [1.5625, 87.5, 1.5725, 87.51], sidecar_bbox_f64: [1.5625, 0.0, 1.5725, 0.01], pg_hit: false, sidecar_hit: true }
+    - { row_id: 99907, page_seq: 446, slot: 2, pg_bbox_f64: [3.125, 87.5, 3.135, 87.51], sidecar_bbox_f64: [3.125, 0.0, 3.135, 0.01], pg_hit: false, sidecar_hit: true }
+  last_2_rows:
+    - { row_id: 99999, page_seq: 446, slot: 94, pg_bbox_f64: [46.875, 89.28571428571429, 46.885, 89.2957142857143], sidecar_bbox_f64: [46.875, 1.7857142857142858, 46.885, 1.7957142857142858], pg_hit: false, sidecar_hit: true }
+    - { row_id: 100000, page_seq: 446, slot: 95, pg_bbox_f64: [48.4375, 89.28571428571429, 48.4475, 89.2957142857143], sidecar_bbox_f64: [48.4375, 1.7857142857142858, 48.4475, 1.7957142857142858], pg_hit: false, sidecar_hit: true }
+
+r019_design_reflection:
+  - "Enforce strict global row-index continuity across partial trailing pages in all ATG8 v2 writers and test harnesses (never reset local slot index j as global coordinate index)."
+  - "Add mandatory trailing-page parity gate (total_rows % MAX_ROWS_PER_PAGE != 0) comparing row_id and BBox checksums between source table and .atg8 sidecar before benchmark execution."
+  - "With global_idx = full_pages * 224 + j fixed, PostGIS (26,796) and ATG8 sidecar (26,796) achieve 100% exact parity (0 discrepancy)."

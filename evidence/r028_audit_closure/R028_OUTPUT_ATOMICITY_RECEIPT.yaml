@@ -1,0 +1,18 @@
+schema: R028_OUTPUT_ATOMICITY_RECEIPT
+version: '1.0'
+date: '2026-12-22'
+workstream: REM_02_BOUNDED_OUTPUT_ATOMICITY
+default_max_result_buffer_bytes: 16777216
+buffer_exceeded_test:
+  exit_code: 11
+  trip_cause: 212
+  pg_sqlstate: '53200'
+  status: FAIL_CLOSED_PASS
+late_page_corruption_test:
+  partial_data_rows_exposed: 0
+  error_frames: 1
+  status: PASS
+abrupt_disconnect_test:
+  server_exit_code: 0
+  handle_leaks: 0
+  status: PASS

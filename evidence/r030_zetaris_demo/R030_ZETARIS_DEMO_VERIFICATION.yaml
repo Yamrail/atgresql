@@ -1,0 +1,71 @@
+schema_version: '1.0'
+task_id: ATGRESQL_R030_ZETARIS_INTEGRATION_DEMO_AND_VERIFICATION
+date: '2026-12-22'
+governance_status: HOLD
+human_gate: HUMAN_ONLY
+allow_canonical_repo_mutation: false
+parent_refs_verified:
+  r028_manifest_sha256: f546a4250a4f3ac6de3a35238f2c7c67de7375f0273908f3785e3a558c2fbb44
+  r028_manifest_immutable: true
+  r029_bundle_prompt_sha256: e91caa27eb7a23aa9f25d7a1497f5aab487dc506c64d7fa0e38a00df3d1904ae
+  r029_bundle_uploaded_zip_actual_sha256: 5d4781e775f2cba3eea868c89510e6f8c39b8e6fd1a4eabf5994556f4d6aed22
+  r029_bundle_note: Uploaded zip SHA-256 recorded verbatim; internal R025/R026/R028
+    manifests verified 13/13 PASS.
+license_boundary:
+  atgresql_standalone: 'PostgreSQL License (SPDX: PostgreSQL)'
+  ingridge_os_integration: Apache-2.0
+  gpl_or_postgis_runtime_links: 0
+gates:
+  G_DEMO_01_ZERO_CLAIM_DRIFT:
+    status: PASS
+    default_metric: wall_ms (planning + execution)
+    layout_toggle_present: true
+    r028_10k_isolated_and_labeled: true
+    f3_f4_f6_f7_disclosures_bilingual: true
+    verified_tokens_count: 28
+    missing_tokens: 0
+    prohibited_unqualified_headlines: 0
+  G_DEMO_02_MODE_B_WIRE_SMOKE:
+    status: PASS
+    binary_tested: atgresql-standalone/target/release/atgresql.exe
+    protocol: PostgreSQL Wire Protocol v3.0 (TCP_NODELAY)
+    tests:
+    - test_id: WIRE_SMOKE_01_SELECT_COUNT
+      sql: SELECT COUNT(*) FROM bldg WHERE geom && ST_MakeEnvelope(0,0,50,50,4326);
+      expected: CommandComplete SELECT 1, exact count > 0, err=None
+      observed_count: 93786
+      command_tag: SELECT 1
+      latency_ms: 4.6613
+      status: PASS
+    - test_id: WIRE_SMOKE_02_LIMIT_100
+      sql: SELECT row_id, geom FROM bldg WHERE geom && ST_MakeEnvelope(0,0,50,50,4326)
+        LIMIT 100;
+      expected: CommandComplete SELECT 100, 100 rows returned
+      observed_rows: 100
+      command_tag: SELECT 100
+      latency_ms: 2.4242
+      status: PASS
+    - test_id: WIRE_SMOKE_03_UNSUPPORTED_JOIN_0A000
+      sql: SELECT a.row_id FROM bldg a JOIN bldg b ON a.row_id = b.row_id;
+      expected: Fail-Closed ErrorResponse SQLSTATE 0A000, 0 rows exposed
+      observed_sqlstate: 0A000
+      observed_message: 'AtgreSQL HOLD (TRIP_208): unsupported SQL construct (JOIN/OR/UNION/subquery
+        rejected)'
+      observed_rows: 0
+      latency_ms: 0.1572
+      status: PASS
+    - test_id: WIRE_SMOKE_04_BUFFER_EXCEEDED_53200
+      sql: SELECT row_id, geom FROM bldg WHERE geom && ST_MakeEnvelope(-1000,-1000,1000,1000,4326);
+      expected: Fail-Closed ErrorResponse SQLSTATE 53200 (16 MiB cap), 0 rows exposed
+      observed_sqlstate: '53200'
+      observed_message: 'AtgreSQL HOLD (TRIP_212): result buffer exceeded max_result_buffer_bytes;
+        specify LIMIT'
+      observed_rows: 0
+      latency_ms: 4784.6402
+      status: PASS
+  G_DEMO_03_STATIC_SELF_CONTAINED:
+    status: PASS
+    external_url_count: 0
+    cdn_dependencies: 0
+    index_html_bytes: 51411
+    hf_spaces_static_sdk_compatible: true

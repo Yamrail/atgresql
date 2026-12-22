@@ -1,0 +1,64 @@
+{
+  "schema": "ATGRESQL_R021_HARDWARE_PROFILE_I5",
+  "version": "1.0",
+  "date": "2026-12-22",
+  "task_id": "ATGRESQL_ANTIGRAVITY_I5_HARDWARE_VERIFICATION_R021",
+  "host_system": {
+    "manufacturer": "Dell Inc.",
+    "model": "Latitude 5590",
+    "os_caption": "Microsoft Windows 11 Pro",
+    "os_version": "10.0.26300",
+    "os_build": "26300",
+    "os_architecture": "x86_64 (64-bit)",
+    "wsl2_available": true,
+    "wsl2_default_distro": "YR-JUNK-BENCH (PostgreSQL 19.0 + PostGIS 3.7.1dev at /opt/atgis_r009/pg19)"
+  },
+  "cpu": {
+    "model_name": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+    "microarchitecture": "Kaby Lake-R (8th Gen Core)",
+    "physical_cores": 4,
+    "logical_processors": 8,
+    "base_clock_mhz": 1600,
+    "max_reported_clock_mhz": 1800,
+    "cache_hierarchy": {
+      "l1_total_kib": 256,
+      "l1_per_core_note": "32 KiB L1d + 32 KiB L1i per core x 4 cores",
+      "l2_total_kib": 1024,
+      "l2_per_core_kib": 256,
+      "l3_shared_kib": 6144,
+      "l3_shared_mib": 6
+    },
+    "isa_extensions_verified": {
+      "sse4_1": true,
+      "sse4_2": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "bmi1": true,
+      "bmi2": true,
+      "popcnt": true,
+      "aes": true,
+      "f16c": true,
+      "avx512f": false
+    }
+  },
+  "memory": {
+    "total_physical_bytes": 42801025024,
+    "total_physical_gib": 39.86
+  },
+  "storage": {
+    "primary_drive_model": "ADATA SU650",
+    "media_type": "SSD",
+    "bus_type": "SATA",
+    "size_bytes": 960197124096
+  },
+  "toolchain": {
+    "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "build_profile": "release (opt-level=3, lto=thin, codegen-units=1)",
+    "rustflags": "-C target-cpu=native",
+    "external_crates": 0,
+    "mmap_used": false,
+    "io_primitive": "Win32 FileExt::seek_read (POSIX pread equivalent)"
+  }
+}

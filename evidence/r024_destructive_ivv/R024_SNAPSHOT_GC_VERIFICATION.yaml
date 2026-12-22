@@ -1,0 +1,8 @@
+schema: R024_SNAPSHOT_GC_VERIFICATION
+date: '2026-12-22'
+pinned_epoch_tested: 17
+pinned_segment_preserved_during_compaction: true
+segment_reclaimed_after_pin_release: true
+no_dangling_refs: true
+no_zombie_rows: true
+no_lost_live_rows: true

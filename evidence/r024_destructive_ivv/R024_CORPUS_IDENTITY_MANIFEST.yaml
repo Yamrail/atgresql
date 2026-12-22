@@ -1,0 +1,32 @@
+schema: R024_CORPUS_IDENTITY_MANIFEST
+date: '2026-12-22'
+synthetic_data_disclosure: Synthetic deterministic 64x56 periodic grid (period=3584, 957 hits/period on [0,50]x[0,50], SRID=4326);
+  NOT real national building footprints.
+scale_1m:
+  rows: 1000000
+  pages: 7813
+  expected_hits: 267036
+  storage:
+    atg8_bytes: 64004096
+    atg8_mb_decimal: 64.004
+    atg8_mib_binary: 61.039
+    atgp_bytes: 57000000
+    atgp_mb_decimal: 57.0
+    atgp_mib_binary: 54.359
+    wal_bytes: 64
+    manifest_bytes: 64
+    total_disk_bytes: 121004224
+scale_12m:
+  rows: 12078505
+  pages: 94364
+  expected_hits: 3225321
+  storage:
+    atg8_bytes: 773029888
+    atg8_mb_decimal: 773.03
+    atg8_mib_binary: 737.219
+    atgp_bytes: 688474785
+    atgp_mb_decimal: 688.475
+    atgp_mib_binary: 656.581
+    wal_bytes: 64
+    manifest_bytes: 64
+    total_disk_bytes: 1461504801

@@ -1,0 +1,163 @@
+{
+  "schema": "R023_SCALE_1M_12M_RAW",
+  "date": "2026-12-22",
+  "binary_sha256": "a2b0cf6c5fe7d95943fc9cb8c59aff1ce9131fe86a195e1204aa34cd07967a9f",
+  "quantile_method": "R-7",
+  "scale_results": {
+    "1M": {
+      "rows": 1000000,
+      "pages": 7813,
+      "expected_hits_independent_oracle": 267036,
+      "init_build_seconds": 5.327,
+      "storage_bytes": {
+        "atg8_bytes": 64004096,
+        "atg8_mb_decimal": 64.004,
+        "atg8_mib_binary": 61.039,
+        "atgp_bytes": 57000000,
+        "atgp_mb_decimal": 57.0,
+        "atgp_mib_binary": 54.359,
+        "wal_bytes": 64,
+        "manifest_bytes": 64,
+        "total_disk_bytes": 121004224
+      },
+      "mode_a_simd_parallel": {
+        "verify_checksum": true,
+        "n": 10,
+        "p50_ms": 31.0504,
+        "p95_ms": 32.7097,
+        "gb_per_sec_atg8": 2.0613,
+        "raw_samples_ms": [
+          27.8023,
+          30.9209,
+          27.5675,
+          31.1255,
+          30.8556,
+          32.3369,
+          30.9754,
+          31.1621,
+          31.375,
+          33.0148
+        ],
+        "plan_nodes": [
+          "SnapshotPin(epoch=1)",
+          "ParallelChunkPread(256KB,4C)",
+          "InterleavedFNV1a(4-way)",
+          "Avx2SoaFilter(u128)",
+          "CountOnlyFastPath(0_atgp_io)"
+        ]
+      },
+      "mode_a_forced_scalar": {
+        "verify_checksum": true,
+        "n": 3,
+        "p50_ms": 36.381,
+        "raw_samples_ms": [
+          36.1109,
+          36.7395,
+          36.381
+        ]
+      },
+      "mode_b_pg_wire_v3": {
+        "verify_checksum": true,
+        "count_exact_parity": true,
+        "raw_samples_ms": [
+          106.1396,
+          112.4008,
+          116.2357,
+          117.3715,
+          116.1474,
+          117.3855
+        ]
+      },
+      "protocol_fuzz_isolation": {
+        "adversarial_clients": 6,
+        "healthy_clients": 6,
+        "healthy_all_exact_parity": true,
+        "server_survived_without_crash": true,
+        "cross_client_contamination": false,
+        "fuzz_outcomes": [
+          [
+            2,
+            "ISOLATED_CLOSED"
+          ],
+          [
+            0,
+            "ISOLATED_CLOSED"
+          ],
+          [
+            1,
+            "ISOLATED_CLOSED"
+          ],
+          [
+            3,
+            "ISOLATED_CLOSED"
+          ],
+          [
+            5,
+            "ISOLATED_CLOSED"
+          ],
+          [
+            4,
+            "ISOLATED_CLOSED"
+          ]
+        ]
+      }
+    },
+    "12M": {
+      "rows": 12078505,
+      "pages": 94364,
+      "expected_hits_independent_oracle": 3225321,
+      "init_build_seconds": 65.942,
+      "storage_bytes": {
+        "atg8_bytes": 773029888,
+        "atg8_mb_decimal": 773.03,
+        "atg8_mib_binary": 737.219,
+        "atgp_bytes": 688474785,
+        "atgp_mb_decimal": 688.475,
+        "atgp_mib_binary": 656.581,
+        "wal_bytes": 64,
+        "manifest_bytes": 64,
+        "total_disk_bytes": 1461504801
+      },
+      "mode_a_simd_parallel": {
+        "verify_checksum": true,
+        "n": 5,
+        "p50_ms": 335.9966,
+        "p95_ms": 340.9015,
+        "gb_per_sec_atg8": 2.3007,
+        "raw_samples_ms": [
+          335.9966,
+          337.5861,
+          341.7303,
+          332.6461,
+          327.3508
+        ],
+        "plan_nodes": [
+          "SnapshotPin(epoch=1)",
+          "ParallelChunkPread(256KB,4C)",
+          "InterleavedFNV1a(4-way)",
+          "Avx2SoaFilter(u128)",
+          "CountOnlyFastPath(0_atgp_io)"
+        ]
+      },
+      "mode_a_forced_scalar": {
+        "verify_checksum": true,
+        "n": 3,
+        "p50_ms": 456.9979,
+        "raw_samples_ms": [
+          452.1176,
+          456.9979,
+          459.6849
+        ]
+      },
+      "mode_b_pg_wire_v3": {
+        "verify_checksum": true,
+        "count_exact_parity": true,
+        "raw_samples_ms": [
+          361.6573,
+          366.0041
+        ]
+      },
+      "protocol_fuzz_isolation": null
+    }
+  }
+}

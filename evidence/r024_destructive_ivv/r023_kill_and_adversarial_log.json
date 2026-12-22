@@ -1,0 +1,171 @@
+{
+  "schema": "R023_KILL_AND_ADVERSARIAL_LOG",
+  "date": "2026-12-22",
+  "suite_d_kills": [
+    {
+      "checkpoint": "SEGMENT_WRITE_STARTED",
+      "tx_id": 6,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 5
+    },
+    {
+      "checkpoint": "SEGMENT_FSYNC_COMPLETED",
+      "tx_id": 7,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 5
+    },
+    {
+      "checkpoint": "WAL_APPEND_STARTED",
+      "tx_id": 8,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 5
+    },
+    {
+      "checkpoint": "WAL_RECORD_WRITTEN",
+      "tx_id": 9,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 6
+    },
+    {
+      "checkpoint": "WAL_FSYNC_STARTED",
+      "tx_id": 10,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 7
+    },
+    {
+      "checkpoint": "WAL_FSYNC_COMPLETED",
+      "tx_id": 11,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 8
+    },
+    {
+      "checkpoint": "MANIFEST_TEMP_FSYNC_COMPLETED",
+      "tx_id": 12,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 9
+    },
+    {
+      "checkpoint": "MANIFEST_RENAME_STARTED",
+      "tx_id": 13,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 10
+    },
+    {
+      "checkpoint": "MANIFEST_RENAME_COMPLETED",
+      "tx_id": 14,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 11
+    },
+    {
+      "checkpoint": "DIRECTORY_FSYNC_COMPLETED",
+      "tx_id": 15,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 12
+    },
+    {
+      "checkpoint": "COMMIT_ACKNOWLEDGED",
+      "tx_id": 16,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 13
+    },
+    {
+      "checkpoint": "COMPACTION_PUBLISH_STARTED",
+      "tx_id": 18,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 12
+    },
+    {
+      "checkpoint": "COMPACTION_PUBLISH_COMPLETED",
+      "tx_id": 19,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 12
+    },
+    {
+      "checkpoint": "OLD_SEGMENT_RECLAIM_STARTED",
+      "tx_id": 20,
+      "classification": "EXPECTED_KILL",
+      "recovery_idempotent": true,
+      "oracle_match": true,
+      "live_count_after_recovery": 12
+    }
+  ],
+  "suite_e_parallel_error_order": {
+    "suite": "SUITE_E",
+    "expected_min_page_seq": 35,
+    "expected_trip": 101,
+    "worker_results": {
+      "1": 101,
+      "2": 101,
+      "4": 101,
+      "8": 101
+    },
+    "status": "PASS"
+  },
+  "snapshot_pin_gc": {
+    "pinned_epoch_tested": 17,
+    "pinned_segment_preserved_during_compaction": true,
+    "segment_reclaimed_after_pin_release": true,
+    "no_dangling_refs": true,
+    "no_zombie_rows": true,
+    "no_lost_live_rows": true
+  },
+  "protocol_fuzz_1m": {
+    "adversarial_clients": 6,
+    "healthy_clients": 6,
+    "healthy_all_exact_parity": true,
+    "server_survived_without_crash": true,
+    "cross_client_contamination": false,
+    "fuzz_outcomes": [
+      [
+        2,
+        "ISOLATED_CLOSED"
+      ],
+      [
+        0,
+        "ISOLATED_CLOSED"
+      ],
+      [
+        1,
+        "ISOLATED_CLOSED"
+      ],
+      [
+        3,
+        "ISOLATED_CLOSED"
+      ],
+      [
+        5,
+        "ISOLATED_CLOSED"
+      ],
+      [
+        4,
+        "ISOLATED_CLOSED"
+      ]
+    ]
+  }
+}

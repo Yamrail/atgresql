@@ -1,0 +1,49 @@
+schema_version: '1.0'
+task_id: ATGRESQL_R029_BENCHMARK_FALSIFICATION_AND_ZIP_EXPORT
+governance_status: HOLD
+human_gate: HUMAN_ONLY
+falsification_resistant_claims:
+- id: CLAIM_12M_W1_MORTON
+  workload: 12,078,505 rows, W1 Mid-Selectivity (~26.7%, 3,225,321 hits), WSL2 Linux, warm OS page cache
+  safe_headline: AtgreSQL (Morton Z-order) achieves 17.27x faster total query wall time (52.19 ms vs 901.13 ms) and 25.98x
+    faster scan execution time (34.68 ms vs 900.99 ms) than unclustered PG19 + PostGIS 3.7 (which executes Parallel Seq Scan
+    with 2 workers); Mode B PG Wire v3 TCP achieves 18.16x (49.63 ms vs 901.13 ms).
+  required_qualifiers:
+  - AtgreSQL used --zorder (Morton Z-order); PG19 was not CLUSTERed.
+  - PG19 planner chose Parallel Seq Scan (max_parallel_workers_per_gather=2, shared_buffers=256MB); AtgreSQL used 4 threads.
+  - CountOnly reads only .atg8 (773 MB) vs PG total relation+GiST size (2,274 MB).
+  - verify_checksum=true covers .atgz whole-file FNV-1a + per-page FNV-1a on all 789/2,949 scanned chunks (26.75%).
+- id: CLAIM_12M_W1_UNSORTED
+  workload: 12,078,505 rows, W1 Mid-Selectivity, GRID_UNSORTED (apples-to-apples layout)
+  safe_headline: Without spatial sorting (GRID_UNSORTED vs unclustered PG19), AtgreSQL achieves 6.02x faster wall time (149.67
+    ms vs 901.13 ms) and 7.48x faster execution time (120.42 ms vs 900.99 ms) with 100% of pages FNV-1a verified.
+  required_qualifiers:
+  - 0% ZoneMap pruning on unsorted periodic grid.
+  - PG19 ran with shared_buffers=256MB and max_parallel_workers_per_gather=2.
+- id: CLAIM_12M_W2_HIGH_SEL
+  workload: 12,078,505 rows, W2 High-Selectivity (~0.25%, 30,333 hits), WSL2 Linux, warm OS page cache
+  safe_headline: On 12M high-selectivity W2 with Morton Z-order, AtgreSQL scan execution drops to 1.04 ms (15.70x faster than
+    PG19 GiST execution 16.33 ms), while total query wall time including ~15.7 ms snapshot/ZoneMap planning overhead is 16.75
+    ms (0.98x, parity with PG19 GiST 16.44 ms; Mode B TCP 19.74 ms / 0.83x). Without Morton Z-order, AtgreSQL is 8.0x slower
+    (130.99 ms exec).
+  required_qualifiers:
+  - Must NOT claim '15.70x faster end-to-end' until Mode A planning_ms (~15.7 ms) is eliminated.
+  - 99.46% of chunks (2,933/2,949) are pruned via .atgz; per-page FNV-1a runs on the 16 scanned chunks + whole .atgz.
+- id: CLAIM_12M_W3_LIMIT100
+  workload: 12,078,505 rows, W3 LIMIT 100 Late Materialization, WSL2 Linux
+  safe_headline: OPT_02 LIMIT pushdown reduced AtgreSQL 12M W3 scan execution from 1,596.92 ms to 0.1222 ms (13,068x exec
+    speedup; 111.4x wall speedup from 1,618.24 ms to 14.53 ms). Upstream PG19 remains faster on LIMIT 100 (0.042 ms exec /
+    0.131 ms wall).
+  required_qualifiers:
+  - W3 parity verified row count == 100 only; exact row_id/WKB subset equality was not tested (no ORDER BY).
+- id: CLAIM_R028_500_SAMPLES
+  workload: R028 500-sample latency distribution (Windows native, 10,000 rows, Morton Z-order, warm persistent session)
+  safe_headline: On 10,000 rows (Windows native, Morton Z-order, warm session, n=500), AtgreSQL recorded Mode A p50=0.3138
+    ms (p99=0.5851 ms) and Mode B TCP_NODELAY p50=1.0482 ms (p99=1.7090 ms).
+  required_qualifiers:
+  - Dataset is 10K rows (1/1,208th of 12M) on Windows native — must never be conflated with 12M WSL2 benchmarks.
+unknowns:
+- True cold-disk (Linux drop_caches) 12M query latency for both PG19 and AtgreSQL (W4 only tested cold session startup over
+  warm page cache).
+- PG19 + PostGIS 3.7 latency after CLUSTER bldg USING idx_bldg_geom and with shared_buffers >= 2GB / 4 parallel workers.
+- Exact row_id and WKB byte-for-byte parity for W3 LIMIT 100 under deterministic ORDER BY.

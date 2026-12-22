@@ -1,0 +1,14 @@
+schema: R028_SNAPSHOT_FLOCK_GC_RECEIPT
+version: '1.0'
+date: '2026-12-22'
+workstream: REM_01_OS_FILE_LOCK_SNAPSHOT_PIN
+mechanism: Linux flock(LOCK_SH / LOCK_EX|LOCK_NB) + Windows LockFileEx(SHARED / EXCLUSIVE|FAIL_IMMEDIATELY)
+live_reader_segment_reclaimed: false
+windows_live_reader_protected: true
+windows_reclaimed_immediately_after_kill: true
+linux_wsl_flock_sigkill_verified: true
+concurrent_1000_read_gc_race:
+  iterations: 1000
+  dangling_segment_errors: 0
+  status: PASS
+pid_reuse_or_lease_expiry_risk: ELIMINATED_BY_OS_KERNEL_LOCK
