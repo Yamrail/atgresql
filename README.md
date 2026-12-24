@@ -59,3 +59,16 @@ Every raw sample array (`9,400+` measurements), 14-checkpoint destructive kill l
 - **クリーンルーム保証**: 外部 Cargo クレート `0`、`mmap` 全面禁止（`pread`/`seek_read` のみ）、PG/PostGIS/GEOS/PROJ リンク `0`（Linux `ldd = 4` 本）。エンジン単体は **PostgreSQL License**、Ingridge OS 統合層・デモ・証跡は **Apache-2.0** で厳格分離しています。
 - **R029 敵対的反証（F1〜F7）完全開示**: 上記比較表はすべて `planning + execution` の **`wall_ms` 同士** を主指標とし、`MORTON_ZORDER` と `GRID_UNSORTED` の両条件、PG19 設定（`shared_buffers=256MB`, `max_parallel_workers_per_gather=2`）、ZoneMap 検証範囲、および R028 `10,000` 行 Windows 実測値の分離表記を明示しています。
 - **全生証跡同梱**: `evidence/` 配下に `9,400+` 件の実測生標本、14 チェックポイント強制 Kill 台帳、状態空間 1:1 レシート、7 軸敵対的反証レポートを欠落 `0` 件で収録し、`MASTER_SHA256SUMS.txt` で封印しています。
+
+
+---
+
+## Respect, Scope and Attribution
+
+This dataset holds deep respect for the **PostgreSQL Global Development Group** and the **PostGIS** maintainers, whose relational and spatial database engineering defines the upstream baseline (`PostgreSQL 19` + `PostGIS 3.7`) and PG Wire Protocol v3 ecosystem. YamRail's original work is scoped to a clean-room, pure-Rust standalone RDB (`AtgreSQL`, `PostgreSQL License`) and its falsifiable benchmark/evidence suite (`Apache-2.0`; see `LICENSE-POSTGRESQL`, `LICENSE-APACHE`, and `NOTICE`). This repository does not seek to replace general-purpose PostgreSQL/PostGIS, implies no upstream endorsement or affiliation, and publishes raw samples alongside self-discovered lose conditions (`R029 F1–F7`) where upstream PostgreSQL/PostGIS remains faster.
+
+### 敬意・適用範囲・帰属について
+
+本データセットは、上流の基準（`PostgreSQL 19` + `PostGIS 3.7`）および PG Wire Protocol v3 エコシステムを築いた **PostgreSQL Global Development Group** ならびに **PostGIS** メンテナーの皆様への深い敬意を前提としています。YamRail の独自範囲は、クリーンルーム純 Rust スタンドアロン RDB（`AtgreSQL`、`PostgreSQL License`）および反証可能なベンチマーク証跡群（`Apache-2.0`、`LICENSE-POSTGRESQL`・`LICENSE-APACHE`・`NOTICE` 参照）に限定されます。本リポジトリは汎用 PostgreSQL / PostGIS の置換や上流からの公式承認・提携を意味せず、上流 PostgreSQL / PostGIS の方が高速な条件を含む不利な実測事実（`R029 F1–F7`）も生標本とともに全面開示しています。
+
+- **Authoritative License & Attribution Files:** [`LICENSE-POSTGRESQL`](./LICENSE-POSTGRESQL), [`LICENSE-APACHE`](./LICENSE-APACHE), and [`NOTICE`](./NOTICE).
